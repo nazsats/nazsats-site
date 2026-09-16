@@ -178,10 +178,9 @@ const openPRs: { repo: string; summary: string; links: { label: string; url: str
   {
     repo: "run-llama/llama_index",
     summary:
-      "similarity_top_k=0 was tested for truthiness, making an explicit zero indistinguishable from \"no limit\" — so it returned the entire index, the exact opposite of the request.",
+      "similarity_top_k=0 was tested for truthiness, making an explicit zero indistinguishable from \"no limit\" — so it returned the entire index, the exact opposite of the request. I withdrew my fix in favour of two earlier pull requests covering the same bug; the issue is still open upstream.",
     links: [
       { label: "Issue #22508", url: "https://github.com/run-llama/llama_index/issues/22508" },
-      { label: "PR #22519", url: "https://github.com/run-llama/llama_index/pull/22519" },
     ],
   },
   {
