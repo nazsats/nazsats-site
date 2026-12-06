@@ -1,26 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPostBySlug } from "../../../lib/posts";
+import { getPostBySlug } from "../../../../lib/posts";
+import { getSiteAdmin } from "../../../../lib/supabase/server";
 
-// ISR: each post is generated on first request, then cached and refreshed at
-// most every 5 minutes. Edits/unpublish trigger revalidatePath in admin actions.
-export const revalidate = 300;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
-  if (!post) return { title: "Post not found — Nazsats Blog" };
-  return {
-    title: `${post.title} — Nazsats Blog`,
-    description: post.description,
-    openGraph: { title: post.title, description: post.description },
-  };
-}
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Post preview",
+  robots: { index: false, follow: false },
+};
 
 function formatDate(date: string) {
   if (!date) return "";
@@ -36,14 +24,15 @@ export default async function BlogPost({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  if (!(await getSiteAdmin())) notFound();
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   return (
     <article className="max-w-3xl mx-auto px-4 py-20">
-      <Link href="/blog" className="text-sm text-slate-500 hover:text-slate-200 transition-colors">
-        ← Back to blog
+      <Link href="/admin" className="text-sm text-slate-500 hover:text-slate-200 transition-colors">
+        ← Back to admin
       </Link>
 
       <header className="mt-8 mb-10">
@@ -65,11 +54,6 @@ export default async function BlogPost({
 
       <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.html }} />
 
-      <div className="mt-16 pt-8 border-t border-slate-900/[0.07] text-center">
-        <Link href="/blog" className="btn-primary">
-          ← More articles
-        </Link>
-      </div>
     </article>
   );
 }

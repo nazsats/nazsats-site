@@ -1,80 +1,42 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import { Analytics } from "@vercel/analytics/next";
-
-const inter = Inter({ subsets: ["latin"] });
+import { company } from "../lib/company";
+import "./globals.css";
+import "./company.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nazsats.com"),
+  metadataBase: new URL(company.url),
   title: {
-    default: "Nazsats — AI & Blockchain Innovation",
-    template: "%s — Nazsats",
+    default: "NAZSATS | Software & Digital Services",
+    template: "%s | NAZSATS",
   },
-  description:
-    "Nazsats delivers cutting-edge AI, machine learning, data science, and blockchain solutions. Build smarter with us.",
-  keywords: ["Nazsats", "AI", "blockchain", "machine learning", "data science", "dApp", "crypto"],
-  authors: [{ name: "Nazsats" }],
-  creator: "Nazsats",
-  alternates: { canonical: "/" },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
+  description: company.description,
   openGraph: {
     type: "website",
-    url: "https://nazsats.com",
-    siteName: "Nazsats",
-    title: "Nazsats — AI & Blockchain Innovation",
-    description: "Cutting-edge AI and blockchain solutions for the future.",
+    siteName: company.name,
+    title: "NAZSATS | Software & Digital Services",
+    description: company.description,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Nazsats — AI & Blockchain Innovation",
-    description: "Cutting-edge AI and blockchain solutions for the future.",
-  },
-  icons: { icon: "/favicon.ico" },
+  twitter: { card: "summary_large_image" },
 };
 
-// Structured data — tells Google this brand is "Nazsats" and links its profiles.
-const jsonLd = {
+const organization = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://nazsats.com/#org",
-      name: "Nazsats",
-      url: "https://nazsats.com",
-      description:
-        "AI, machine learning, data science, and blockchain solutions.",
-      sameAs: ["https://github.com/nazsats"],
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://nazsats.com/#website",
-      url: "https://nazsats.com",
-      name: "Nazsats",
-      publisher: { "@id": "https://nazsats.com/#org" },
-    },
-  ],
+  "@type": "Organization",
+  name: company.name,
+  legalName: company.legalName,
+  url: company.url,
+  logo: `${company.url}/brand/nazsats-mark.svg`,
+  email: company.email,
+  sameAs: [company.github],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} bg-dark-950 text-slate-400 antialiased`}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+      <body className="bg-dark-950 text-slate-400 antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
+        {children}
         <Analytics />
       </body>
     </html>

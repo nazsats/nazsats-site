@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CompanyFrame } from "../../../components/CompanySite";
+import { company } from "../../../lib/company";
 
 // Google Play will not accept a health app without a privacy policy at a public
 // URL, and the URL has to keep working — a dead link is grounds for removal
@@ -9,13 +11,15 @@ export const metadata: Metadata = {
   title: "Blood Lab — Privacy Policy",
   description:
     "What Blood Lab collects when you scan a blood report, where it goes, how long it is kept, and how to delete it.",
+  alternates: { canonical: "/blood-lab/privacy" },
 };
 
-const UPDATED = "16 August 2026";
+const UPDATED = "6 December 2026";
 
 export default function BloodLabPrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
+    <CompanyFrame>
+    <article className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-3xl font-bold tracking-tight">Blood Lab — Privacy Policy</h1>
       <p className="mt-2 text-sm text-[var(--muted,#6B7280)]">Last updated: {UPDATED}</p>
 
@@ -28,10 +32,9 @@ export default function BloodLabPrivacyPage() {
 
       <Section title="Who we are">
         <p>
-          Blood Lab is built and operated by Mohammad Nazrul Ansari, Mumbai, India.
-          For any question about this policy or your data, write to{" "}
-          <a className="underline" href="mailto:contact@nazsats.com">
-            contact@nazsats.com
+          For questions about this policy or your data, contact {company.legalName} at{" "}
+          <a className="underline" href={`mailto:${company.email}`}>
+            {company.email}
           </a>
           .
         </p>
@@ -149,7 +152,8 @@ export default function BloodLabPrivacyPage() {
           is handled.
         </p>
       </Section>
-    </main>
+    </article>
+    </CompanyFrame>
   );
 }
 

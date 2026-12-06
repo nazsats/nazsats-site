@@ -1,60 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "../../../lib/supabase/service";
 
-const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Caps so a bot can't push a multi-megabyte row into the table.
-const LIMITS = { name: 120, email: 200, message: 5000 };
+function field(body: Record<string, unknown>, key: string) {
+  return typeof body[key] === "string" ? body[key].trim() : "";
+}
 
 export async function POST(request: NextRequest) {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Please fill in the contact form." }, { status: 400 });
+  }
+
+  const name = field(body, "name");
+  const email = field(body, "email");
+  const message = field(body, "message");
+
+  if (!name || !email || !message) {
+    return NextResponse.json({ error: "Please fill in all fields." }, { status: 400 });
+  }
+  if (!EMAIL_RE.test(email)) {
+    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+  }
+  if (name.length > 120 || email.length > 200 || message.length > 5000) {
+    return NextResponse.json({ error: "Please shorten your submission." }, { status: 400 });
+  }
+
   try {
-    const body = await request.json();
-
-    const name = String(body.name ?? "").trim();
-    const email = String(body.email ?? "").trim();
-    const message = String(body.message ?? "").trim();
-
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: "All fields are required" }, { status: 400 });
-    }
-    if (!EMAIL_RE.test(email)) {
-      return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
-    }
-    if (
-      name.length > LIMITS.name ||
-      email.length > LIMITS.email ||
-      message.length > LIMITS.message
-    ) {
-      return NextResponse.json({ error: "That message is too long." }, { status: 400 });
-    }
-
-    // Persist the lead. Read them in the Supabase dashboard under
-    // Table Editor → contact_messages (newest first).
-    try {
-      const supabase = getServiceClient();
-      const { error } = await supabase
-        .from("contact_messages")
-        .insert({ name, email, message });
-      if (error) throw new Error(error.message);
-    } catch (err) {
-      // Never drop a lead silently. If the table is missing or Supabase is
-      // down, put the whole submission in the server log so it is at least
-      // recoverable from Vercel's logs, and still thank the sender.
-      console.error(
-        "[contact] could not save submission — falling back to log:",
-        err instanceof Error ? err.message : err,
-        JSON.stringify({ name, email, message })
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "Message received! We'll get back to you soon.",
-    });
+    const { error } = await getServiceClient().from("contact_messages").insert({ name, email, message });
+    if (error) throw error;
+    return NextResponse.json({ success: true });
   } catch {
+    console.error("[contact] Could not save inquiry");
     return NextResponse.json(
-      { error: "Failed to send message. Please try again." },
-      { status: 500 }
+      { error: "Your message couldn’t be saved. Please try again or contact us by email." },
+      { status: 503 },
     );
   }
 }

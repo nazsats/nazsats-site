@@ -133,7 +133,7 @@ export default async function InternPortal({ searchParams }: { searchParams: Pro
       <dl className={styles.metrics}>
         <div className={styles.metric}><dt>Schedule · Monday–Friday</dt><dd>{shiftLabel(profile)}</dd></div>
         <div className={styles.metric}><dt>Today · {dayLabel(today)}</dt><dd>{active ? "Checked in" : current ? "Checked out" : onLeave ? "Approved leave" : isWorkDay(profile, today) ? "Ready to check in" : "Off schedule"}</dd></div>
-        <div className={styles.metric}><dt>Reporting manager</dt><dd>Nazrul Ansari</dd></div>
+        <div className={styles.metric}><dt>Reporting manager</dt><dd>NAZSATS HR</dd></div>
       </dl>
       <div className={styles.grid}>
         <div>

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /interns
 
-Sitemap: https://nazsats.com/sitemap.xml
+Sitemap: https://www.nazsats.com/sitemap.xml

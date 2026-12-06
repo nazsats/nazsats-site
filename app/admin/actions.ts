@@ -18,7 +18,7 @@ async function logPublished(slug: string, title: string) {
       kind: "post",
       source: "blog",
       title,
-      url: `https://nazsats.com/blog/${slug}`,
+      url: `/admin/posts/${slug}`,
       tags: ["writing"],
       external_id: `blog:${slug}`,
     });
@@ -36,10 +36,7 @@ async function requireUser() {
 
 function refreshViews() {
   revalidatePath("/admin");
-  revalidatePath("/blog");
-  // Also refresh every individual post page so publish/unpublish/edit shows
-  // immediately rather than waiting for the ISR window.
-  revalidatePath("/blog/[slug]", "page");
+  revalidatePath("/admin/posts/[slug]", "page");
 }
 
 export async function togglePublish(id: string, published: boolean) {

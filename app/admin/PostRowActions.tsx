@@ -38,11 +38,11 @@ export default function PostRowActions({
 
       {published && (
         <Link
-          href={`/blog/${slug}`}
+          href={`/admin/posts/${slug}`}
           target="_blank"
           className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/[0.035] text-slate-300 hover:bg-slate-900/[0.06] transition-colors"
         >
-          View ↗
+          Preview ↗
         </Link>
       )}
 
