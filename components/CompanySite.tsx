@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { company, services, work } from "../lib/company";
 import CompanyContactForm from "./CompanyContactForm";
+import { CompanyArrow, CompanyIcon } from "./CompanyIcon";
 import Globe from "./Globe";
 import Tilt from "./Tilt";
 import TypewriterText from "./TypewriterText";
@@ -12,23 +13,6 @@ const navigation = [
   { href: "/work", label: "Work" },
   { href: "/about", label: "Company" },
 ];
-
-const iconPaths = {
-  spark: "M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3.5 3.5m7 7L19 19M19 5l-3.5 3.5m-7 7L5 19",
-  layers: "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
-  link: "M9 15l6-6m-5-2 2-2a4 4 0 0 1 6 6l-2 2m-2 4-2 2a4 4 0 0 1-6-6l2-2",
-  web: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 5h18",
-  signal: "M4 19h16M6 15v-3m4 3V9m4 6v-4m4 4V5",
-  data: "M4 7h16m-16 5h16M4 17h16M8 4v6m8-1v6m-5-1v6",
-};
-
-function Icon({ name }: { name: keyof typeof iconPaths }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={iconPaths[name]} />
-    </svg>
-  );
-}
 
 function Brand() {
   return (
@@ -52,7 +36,7 @@ export function CompanyFrame({ children, active }: { children: ReactNode; active
             ))}
           </nav>
           <Link className="btn-primary company-header-contact" href="/contact" aria-current={active === "/contact" ? "page" : undefined}>
-            <span>Contact</span> <span aria-hidden="true">↗</span>
+            Contact <CompanyArrow />
           </Link>
         </div>
       </header>
@@ -65,7 +49,7 @@ export function CompanyFrame({ children, active }: { children: ReactNode; active
           </div>
           <nav aria-label="Footer navigation">
             <Link href="/interns">Staff portal</Link>
-            <a href={company.github}>GitHub <span aria-hidden="true">↗</span></a>
+            <a href={company.github}>GitHub <CompanyArrow /></a>
             <a href={`mailto:${company.email}`}>{company.email}</a>
           </nav>
         </div>
@@ -90,16 +74,16 @@ export function CompanyHero() {
         </h1>
         <p className="company-lead animate-fade-in-up delay-200">Software development and digital marketing for businesses.</p>
         <div className="company-actions animate-fade-in-up delay-300">
-          <a className="btn-primary" href="#services-heading">Explore services <span aria-hidden="true">↓</span></a>
-          <Link className="btn-secondary" href="/contact">Discuss a project <span aria-hidden="true">↗</span></Link>
+          <a className="btn-primary" href="#services-heading">Explore services <CompanyArrow down /></a>
+          <Link className="btn-secondary" href="/contact">Discuss a project <CompanyArrow /></Link>
         </div>
       </div>
       <aside className="company-hero-terminal animate-float" aria-label="Company services">
         <div className="terminal-card">
           <div className="company-terminal-bar"><span aria-hidden="true" /> nazsats.com</div>
           <ul>
-            {services.slice(0, 3).map(({ id, icon, title }) => (
-              <li key={id}><a href={`#${id}`}><Icon name={icon} /> {title}</a></li>
+            {services.slice(0, 3).map(({ id, title }) => (
+              <li key={id}><a href={`#${id}`}><CompanyIcon name={id} /> {title}</a></li>
             ))}
           </ul>
         </div>
@@ -112,11 +96,11 @@ export function ServicesGrid({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? "h2" : "h3";
   return (
     <ul className="company-services-grid">
-      {services.map(({ id, icon, title, text }) => (
-        <li key={title}>
+      {services.map(({ id, title, text }) => (
+        <li key={id}>
           <Tilt max={4}>
             <div id={id} className="company-service glass-card">
-              <span className="company-icon"><Icon name={icon} /></span>
+              <span className="company-icon"><CompanyIcon name={id} /></span>
               <Title>{title}</Title>
               <p>{text}</p>
             </div>
@@ -215,7 +199,7 @@ export function ContactStrip() {
           <h2>Have a project in mind?</h2>
           <p>Tell us what you’re building and when you need it.</p>
         </div>
-        <Link className="btn-primary" href="/contact">Get in touch <span aria-hidden="true">↗</span></Link>
+        <Link className="btn-primary" href="/contact">Get in touch <CompanyArrow /></Link>
       </div>
     </section>
   );
@@ -228,7 +212,7 @@ export function ContactPageContent() {
         <p className="company-kicker">Contact</p>
         <h1>Discuss a project</h1>
         <p>Tell us what you need, who it’s for and any dates you’re working toward.</p>
-        <a className="company-plain-link" href={`mailto:${company.email}`}>{company.email} <span aria-hidden="true">↗</span></a>
+        <a className="company-plain-link" href={`mailto:${company.email}`}>{company.email} <CompanyArrow /></a>
       </div>
       <CompanyContactForm />
     </section>

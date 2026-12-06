@@ -167,7 +167,13 @@
 .company-lead { margin-inline: auto; }
 .company-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 27px; }
 .company-plain-link { color: var(--company-accent); font-size: 14px; font-weight: 650; }
-.company-plain-link span { margin-left: 4px; }
+.company-arrow {
+  display: inline-block;
+  flex: none;
+  width: 1.12em;
+  height: 1.12em;
+  vertical-align: -.2em;
+}
 
 .company-hero-terminal {
   display: none;
@@ -200,7 +206,13 @@
 .company-hero-terminal ul { display: grid; gap: 8px; padding: 13px; }
 .company-hero-terminal a { display: flex; align-items: center; gap: 8px; color: #f8f7f5; }
 .company-hero-terminal a:hover { color: #ffba95; }
-.company-hero-terminal svg { color: #ffba95; width: 15px; height: 15px; }
+.company-hero-terminal .company-glyph {
+  --company-glyph-surface: var(--company-ink);
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: #ffba95;
+}
 
 .company-section { padding-block: clamp(52px, 6vw, 91px); }
 .company-banded { background: var(--color-dark-800); border-block: 1px solid var(--company-line); }
@@ -225,16 +237,17 @@
 .company-icon {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   margin-bottom: 17px;
   border: 1px solid #c2410c24;
   border-radius: 12px;
-  background: #c2410c0e;
-  color: var(--company-accent);
+  background: linear-gradient(145deg, #fff8f3, #fae8dc);
+  color: var(--color-purple-600);
 }
 
-.company-icon svg { width: 22px; height: 22px; }
+.company-icon .company-glyph { width: 30px; height: 30px; }
+.company-glyph-cutout { fill: var(--company-glyph-surface, #faeee5); }
 .company-service p, .company-work-copy > p:last-child { margin-top: 8px; color: var(--company-muted); font-size: 15px; }
 .company-work-card { padding: 0; overflow: hidden; }
 .company-work-art { height: clamp(165px, 16vw, 208px); display: grid; place-items: center; }

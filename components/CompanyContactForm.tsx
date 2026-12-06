@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { CompanyArrow } from "./CompanyIcon";
 
 export default function CompanyContactForm() {
   const [pending, setPending] = useState(false);
@@ -46,7 +47,7 @@ export default function CompanyContactForm() {
         <textarea name="message" rows={4} required maxLength={5000} />
       </label>
       <button className="btn-primary" disabled={pending} type="submit">
-        {pending ? "Sending…" : "Send message"} <span aria-hidden="true">↗</span>
+        {pending ? "Sending…" : "Send message"} <CompanyArrow />
       </button>
       <p className={status?.error ? "company-form-error" : ""} role="status">
         {status?.text}

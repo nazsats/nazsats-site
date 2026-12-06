@@ -8,12 +8,12 @@ export const company = {
 } as const;
 
 export const services = [
-  { id: "ai", icon: "spark", title: "AI & automation", text: "Build AI assistants, search company documents and automate repetitive work." },
-  { id: "saas", icon: "layers", title: "SaaS & internal tools", text: "Build customer portals, dashboards and subscription products." },
-  { id: "blockchain", icon: "link", title: "Blockchain", text: "Develop smart contracts, wallet integrations and on-chain applications." },
-  { id: "websites", icon: "web", title: "Websites & ecommerce", text: "Launch company websites, storefronts and landing pages that are easy to maintain." },
-  { id: "marketing", icon: "signal", title: "Digital marketing", text: "Help customers find you with SEO, landing pages and campaign measurement." },
-  { id: "integrations", icon: "data", title: "Data & integrations", text: "Connect your apps, clean up data and put the reports you need in one place." },
+  { id: "ai", title: "AI & automation", text: "Build AI assistants, search company documents and automate repetitive work." },
+  { id: "saas", title: "SaaS & internal tools", text: "Build customer portals, dashboards and subscription products." },
+  { id: "blockchain", title: "Blockchain", text: "Develop smart contracts, wallet integrations and on-chain applications." },
+  { id: "websites", title: "Websites & ecommerce", text: "Launch company websites, storefronts and landing pages that are easy to maintain." },
+  { id: "marketing", title: "Digital marketing", text: "Help customers find you with SEO, landing pages and campaign measurement." },
+  { id: "integrations", title: "Data & integrations", text: "Connect your apps, clean up data and put the reports you need in one place." },
 ] as const;
 
 export const work = [
