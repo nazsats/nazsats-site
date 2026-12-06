@@ -51,6 +51,22 @@ const serviceIcons: Record<Service, ReactNode> = {
       <path d="M19 16c0 1.7 2.2 3 5 3s5-1.3 5-3" />
     </>
   ),
+  security: (
+    <>
+      <path d="M16 3.5c4 3 8 3.8 11 4.2v6.8c0 6.4-4.1 11.2-11 14-6.9-2.8-11-7.6-11-14V7.7c3-.4 7-1.2 11-4.2Z" fill="currentColor" fillOpacity=".12" />
+      <path d="M13 14v-1.5a3 3 0 0 1 6 0V14" />
+      <rect x="11" y="14" width="10" height="7.5" rx="2" />
+      <path d="M16 17v1.5" />
+    </>
+  ),
+  quantum: (
+    <>
+      <ellipse cx="16" cy="16" rx="6.5" ry="13" transform="rotate(45 16 16)" />
+      <ellipse cx="16" cy="16" rx="6.5" ry="13" transform="rotate(-45 16 16)" />
+      <circle cx="16" cy="16" r="2.2" fill="currentColor" />
+      <circle cx="23.5" cy="8.5" r="2" className="company-glyph-cutout" />
+    </>
+  ),
 };
 
 export function CompanyIcon({ name }: { name: Service }) {

@@ -3,7 +3,7 @@ import { CompanyFrame, ContactStrip, ServicesGrid } from "../../components/Compa
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "AI automation, SaaS development, blockchain, websites, digital marketing and data integrations.",
+  description: "LLM applications, agent workflows, encryption, post-quantum readiness, SaaS, websites and data engineering.",
   alternates: { canonical: "/services" },
 };
 
@@ -11,7 +11,9 @@ export default function ServicesPage() {
   return (
     <CompanyFrame active="/services">
       <section className="company-container company-subpage">
-        <h1>Services</h1>
+        <p className="company-kicker">Capabilities</p>
+        <h1>What we build.</h1>
+        <p>LLM systems, secure web platforms and the data pipelines that support them.</p>
         <ServicesGrid standalone />
       </section>
       <ContactStrip />

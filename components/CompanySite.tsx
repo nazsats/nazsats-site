@@ -5,9 +5,8 @@ import { company, services, work } from "../lib/company";
 import CompanyChat from "./CompanyChat";
 import CompanyContactForm from "./CompanyContactForm";
 import { CompanyArrow, CompanyIcon } from "./CompanyIcon";
-import Globe from "./Globe";
+import CompanySystemView from "./CompanySystemView";
 import Tilt from "./Tilt";
-import TypewriterText from "./TypewriterText";
 
 const navigation = [
   { href: "/services", label: "Services" },
@@ -50,7 +49,6 @@ export function CompanyFrame({ children, active, showChat = true }: { children: 
           </div>
           <nav aria-label="Footer navigation">
             <Link href="/interns">Staff portal</Link>
-            <a href={company.github}>GitHub <CompanyArrow /></a>
             <a href={`mailto:${company.email}`}>{company.email}</a>
           </nav>
         </div>
@@ -63,33 +61,18 @@ export function CompanyFrame({ children, active, showChat = true }: { children: 
 export function CompanyHero() {
   return (
     <section className="company-hero">
-      <div className="company-hero-grid bg-grid" aria-hidden="true" />
-      <div className="company-globe" aria-hidden="true">
-        <div className="company-globe-halo" />
-        <Globe />
-      </div>
-      <div className="company-container company-hero-copy">
-        <p className="section-badge animate-fade-in">NAZSATS Private Limited</p>
-        <h1 className="animate-fade-in-up delay-100">
-          Build with<span className="sr-only"> NAZSATS. AI, software and digital services.</span>
-          <span className="company-hero-type" aria-hidden="true"><TypewriterText /></span>
-        </h1>
-        <p className="company-lead animate-fade-in-up delay-200">AI assistants, SaaS products, websites, blockchain and digital marketing.</p>
-        <div className="company-actions animate-fade-in-up delay-300">
-          <a className="btn-primary" href="#services-heading">Explore services <CompanyArrow down /></a>
-          <Link className="btn-secondary" href="/contact">Start a project <CompanyArrow /></Link>
+      <div className="company-container company-hero-inner">
+        <div className="company-hero-copy">
+          <p className="company-kicker">NAZSATS Private Limited</p>
+          <h1>AI systems.<br /><span>Secure by design.</span></h1>
+          <p className="company-lead">We build LLM apps, agents and secure web platforms. We also help teams plan for post-quantum cryptography.</p>
+          <div className="company-actions">
+            <Link className="btn-primary" href="/contact">Discuss a project <CompanyArrow /></Link>
+            <a className="btn-secondary" href="#services-heading">Explore capabilities <CompanyArrow down /></a>
+          </div>
         </div>
+        <CompanySystemView />
       </div>
-      <aside className="company-hero-terminal animate-float" aria-label="Company services">
-        <div className="terminal-card">
-          <div className="company-terminal-bar"><span aria-hidden="true" /> nazsats.com</div>
-          <ul>
-            {services.slice(0, 3).map(({ id, title }) => (
-              <li key={id}><a href={`#${id}`}><CompanyIcon name={id} /> {title}</a></li>
-            ))}
-          </ul>
-        </div>
-      </aside>
     </section>
   );
 }
@@ -98,13 +81,16 @@ export function ServicesGrid({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? "h2" : "h3";
   return (
     <ul className="company-services-grid">
-      {services.map(({ id, title, text }) => (
+      {services.map(({ id, title, text, methods }) => (
         <li key={id}>
           <Tilt max={4}>
             <div id={id} className="company-service glass-card">
               <span className="company-icon"><CompanyIcon name={id} /></span>
               <Title>{title}</Title>
               <p>{text}</p>
+              <ul className="company-methods" aria-label="Methods and tools">
+                {methods.map((method) => <li key={method}>{method}</li>)}
+              </ul>
             </div>
           </Tilt>
         </li>
@@ -118,13 +104,13 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
     return (
       <div className="company-work-art company-art-store" aria-hidden="true">
         <svg viewBox="0 0 290 150" fill="none">
-          <rect x="52" y="17" width="186" height="116" rx="12" fill="#fdfcfb" stroke="#daa78f" />
-          <path d="M53 39h184" stroke="#ead2c4" />
-          <circle cx="66" cy="28" r="2.5" fill="#c2410c" /><circle cx="76" cy="28" r="2.5" fill="#cda68f" />
-          <rect x="69" y="53" width="60" height="62" rx="6" fill="#f3d5c5" />
-          <path d="m83 99 13-19 10 12 9-13" stroke="#9a3412" strokeWidth="2" strokeLinecap="round" />
-          <path d="M145 61h65m-65 12h48m-48 15h56" stroke="#baa69c" strokeWidth="3" strokeLinecap="round" />
-          <rect x="145" y="99" width="43" height="12" rx="4" fill="#c2410c" />
+          <rect x="52" y="17" width="186" height="116" rx="12" fill="#241a1e" stroke="#aa655e" />
+          <path d="M53 39h184" stroke="#6e4448" />
+          <circle cx="66" cy="28" r="2.5" fill="#f2826c" /><circle cx="76" cy="28" r="2.5" fill="#ad6c63" />
+          <rect x="69" y="53" width="60" height="62" rx="6" fill="#503137" />
+          <path d="m83 99 13-19 10 12 9-13" stroke="#f28b79" strokeWidth="2" strokeLinecap="round" />
+          <path d="M145 61h65m-65 12h48m-48 15h56" stroke="#bb8886" strokeWidth="3" strokeLinecap="round" />
+          <rect x="145" y="99" width="43" height="12" rx="4" fill="#f2826c" />
         </svg>
       </div>
     );
@@ -133,10 +119,10 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
     return (
       <div className="company-work-art company-art-forecast" aria-hidden="true">
         <svg viewBox="0 0 290 150" fill="none">
-          <path d="M43 35h204M43 62h204M43 89h204M43 116h204M43 35v81" stroke="#d8cdc3" />
-          <path d="m43 102 38-15 34 8 37-39 33 14 56-32" stroke="#c2410c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="m43 108 38-7 34 5 37-21 33 8 56-25" stroke="#a99d92" strokeWidth="2" strokeDasharray="5 6" />
-          <circle cx="152" cy="56" r="5" fill="#fdfcfb" stroke="#c2410c" strokeWidth="2" />
+          <path d="M43 35h204M43 62h204M43 89h204M43 116h204M43 35v81" stroke="#754b4d" />
+          <path d="m43 102 38-15 34 8 37-39 33 14 56-32" stroke="#ff907d" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m43 108 38-7 34 5 37-21 33 8 56-25" stroke="#ac7c78" strokeWidth="2" strokeDasharray="5 6" />
+          <circle cx="152" cy="56" r="5" fill="#241a1e" stroke="#ff907d" strokeWidth="2" />
         </svg>
       </div>
     );
@@ -144,13 +130,13 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
   return (
     <div className="company-work-art company-art-report" aria-hidden="true">
       <svg viewBox="0 0 290 150" fill="none">
-        <path d="M93 46V31a8 8 0 0 1 8-8h15m64 0h15a8 8 0 0 1 8 8v15m0 57v15a8 8 0 0 1-8 8h-15m-64 0h-15a8 8 0 0 1-8-8v-15" stroke="#c89379" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M119 15h39l23 23v80a9 9 0 0 1-9 9h-53a9 9 0 0 1-9-9V24a9 9 0 0 1 9-9Z" fill="#fdfcfb" stroke="#daa78f" />
-        <path d="M158 15v18a5 5 0 0 0 5 5h18" fill="#f3d5c5" stroke="#daa78f" />
-        <path d="M133 43c-4 6-9 10-9 15a9 9 0 0 0 18 0c0-5-5-9-9-15Z" fill="#c2410c" />
-        <path d="M123 83h42m-42 10h37m-37 10h26" stroke="#b78d78" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="170" y="72" width="33" height="33" rx="10" fill="#9a3412" />
-        <path d="m178 89 5 5 11-11" stroke="#fdfcfb" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M93 46V31a8 8 0 0 1 8-8h15m64 0h15a8 8 0 0 1 8 8v15m0 57v15a8 8 0 0 1-8 8h-15m-64 0h-15a8 8 0 0 1-8-8v-15" stroke="#b27367" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M119 15h39l23 23v80a9 9 0 0 1-9 9h-53a9 9 0 0 1-9-9V24a9 9 0 0 1 9-9Z" fill="#241a1e" stroke="#aa655e" />
+        <path d="M158 15v18a5 5 0 0 0 5 5h18" fill="#503137" stroke="#aa655e" />
+        <path d="M133 43c-4 6-9 10-9 15a9 9 0 0 0 18 0c0-5-5-9-9-15Z" fill="#f2826c" />
+        <path d="M123 83h42m-42 10h37m-37 10h26" stroke="#b5817b" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="170" y="72" width="33" height="33" rx="10" fill="#ff957f" />
+        <path d="m178 89 5 5 11-11" stroke="#211315" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </div>
   );
@@ -187,7 +173,7 @@ export function CompanyIntro({ standalone = false }: { standalone?: boolean }) {
           <p className="company-kicker">Company</p>
           <Heading>{company.legalName}</Heading>
         </div>
-        <p>We’re a software and digital services company registered in Maharashtra, India. We build tools that reduce manual work and help businesses serve their customers online.</p>
+        <p>We’re an AI and software engineering company registered in Maharashtra, India. We design how data is accessed, encrypted and shared before we start building.</p>
       </div>
     </section>
   );
@@ -199,7 +185,7 @@ export function ContactStrip() {
       <div className="company-contact-strip">
         <div>
           <h2>Have a project in mind?</h2>
-          <p>Tell us what you’re building and when you need it.</p>
+          <p>Share what you’re building and what needs to be protected.</p>
         </div>
         <Link className="btn-primary" href="/contact">Get in touch <CompanyArrow /></Link>
       </div>
@@ -213,7 +199,7 @@ export function ContactPageContent() {
       <div>
         <p className="company-kicker">Contact</p>
         <h1>Let’s talk about your project.</h1>
-        <p>Share what you want to build, who will use it and when you need it.</p>
+        <p>Tell us who will use it, what it needs to do and any security requirements.</p>
         <a className="company-plain-link" href={`mailto:${company.email}`}>{company.email} <CompanyArrow /></a>
       </div>
       <CompanyContactForm />

@@ -8,14 +8,14 @@ import "./company-interactions.css";
 export const metadata: Metadata = {
   metadataBase: new URL(company.url),
   title: {
-    default: "NAZSATS | Software & Digital Services",
+    default: "NAZSATS | AI & Secure Software",
     template: "%s | NAZSATS",
   },
   description: company.description,
   openGraph: {
     type: "website",
     siteName: company.name,
-    title: "NAZSATS | Software & Digital Services",
+    title: "NAZSATS | AI & Secure Software",
     description: company.description,
   },
   twitter: { card: "summary_large_image" },
@@ -29,7 +29,6 @@ const organization = {
   url: company.url,
   logo: `${company.url}/brand/nazsats-mark.svg`,
   email: company.email,
-  sameAs: [company.github],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

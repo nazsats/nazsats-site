@@ -10,7 +10,7 @@ export const maxDuration = 20;
 const unavailable = "Custom answers are temporarily unavailable. Try a suggested question below or use the contact page.";
 const system = `You answer public service questions for ${company.legalName}, registered in Maharashtra, India. Use only these company facts:
 ${services.map(({ title, text }) => `${title}: ${text}`).join("\n")}
-For project quotes or timelines, direct visitors to the contact page. Never invent fees, guarantees, customers or credentials. Stay on NAZSATS services. Reply in plain text in at most 2 short sentences.`;
+For quotes, timelines or contact details, use the contact page or ${company.email}. Do not provide personal names, street addresses or phone numbers. Never invent fees, guarantees, customers or credentials. Stay on NAZSATS services. Reply in plain text in at most 2 short sentences.`;
 
 function visitorKey(request: NextRequest) {
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;

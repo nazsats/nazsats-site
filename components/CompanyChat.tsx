@@ -134,11 +134,14 @@ export default function CompanyChat() {
         ref={launcher}
         className="btn-primary company-chat-launcher"
         type="button"
+        aria-label="Ask NAZSATS"
         aria-expanded={open}
         aria-controls={open ? "nazsats-service-chat" : undefined}
         onClick={() => open ? close() : setOpen(true)}
       >
-        <ChatMark /> Ask NAZSATS
+        <ChatMark />
+        <span className="company-chat-label">Ask NAZSATS</span>
+        <span className="company-chat-label-small">Ask AI</span>
       </button>
     </div>
   );

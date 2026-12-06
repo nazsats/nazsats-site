@@ -1,4 +1,4 @@
-import { services } from "./company";
+import { company, services } from "./company";
 
 export const maxQuestionLength = 320;
 export const maxContextLength = 140;
@@ -26,6 +26,8 @@ const topics = [
 
 export const chatTopics = topics.map(({ label, question }) => ({ label, question }));
 
+const serviceAnswers = Object.fromEntries(services.map(({ id, text }) => [id, text]));
+
 const otherFaq = [
   {
     match: /^(?:hi|hello|hey|good (?:morning|afternoon|evening))$/,
@@ -33,15 +35,21 @@ const otherFaq = [
   },
   {
     match: /^(?:what (?:do you do|services do you (?:offer|provide))|(?:your )?services|what can you (?:build|help with))$/,
-    answer: "NAZSATS builds AI tools, SaaS products, websites, ecommerce stores and blockchain apps. We also handle integrations and digital marketing.",
+    answer: "NAZSATS builds LLM apps, secure websites, SaaS and data systems. We also help plan post-quantum migration and offer blockchain engineering and digital marketing.",
   },
   {
     match: /^(?:saas|what (?:saas|software) (?:services|products) do you (?:build|offer))$/,
-    answer: services[1].text,
+    answer: serviceAnswers.saas,
   },
-  { match: /^(?:blockchain|what blockchain services do you offer)$/, answer: services[2].text },
-  { match: /^(?:digital marketing|what digital marketing services do you offer)$/, answer: services[4].text },
-  { match: /^(?:integrations|what integrations do you offer)$/, answer: services[5].text },
+  { match: /^(?:blockchain|what blockchain services do you offer)$/, answer: serviceAnswers.blockchain },
+  { match: /^(?:digital marketing|what digital marketing services do you offer)$/, answer: serviceAnswers.marketing },
+  { match: /^(?:integrations|what integrations do you offer)$/, answer: serviceAnswers.integrations },
+  { match: /^(?:security|encryption|what security services do you offer)$/, answer: serviceAnswers.security },
+  { match: /^(?:post[- ]quantum(?: readiness| cryptography)?|what is post[- ]quantum readiness)$/, answer: serviceAnswers.quantum },
+  {
+    match: /^(?:who (?:owns|founded|runs) (?:nazsats|the company)|(?:what is |what's )?(?:your |the company's )?(?:address|phone|phone number))$/,
+    answer: `You can reach ${company.legalName} through the contact page or at ${company.email}.`,
+  },
 ];
 
 function normalizeQuestion(question: string) {

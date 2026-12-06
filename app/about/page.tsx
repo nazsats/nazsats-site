@@ -3,7 +3,7 @@ import { CompanyFrame, CompanyIntro, ContactStrip } from "../../components/Compa
 
 export const metadata: Metadata = {
   title: "Company",
-  description: "NAZSATS Private Limited is a software and digital services company registered in Maharashtra, India.",
+  description: "NAZSATS Private Limited is an AI and software engineering company registered in Maharashtra, India.",
   alternates: { canonical: "/about" },
 };
 
