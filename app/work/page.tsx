@@ -3,7 +3,7 @@ import { CompanyFrame, ContactStrip, WorkGrid } from "../../components/CompanySi
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Selected NAZSATS projects in ecommerce, machine learning and blockchain.",
+  description: "Selected NAZSATS projects in ecommerce, machine learning and health tech.",
   alternates: { canonical: "/work" },
 };
 

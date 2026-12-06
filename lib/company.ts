@@ -19,5 +19,5 @@ export const services = [
 export const work = [
   { title: "NAZSATS AI Store Builder", type: "AI · Ecommerce", text: "Turns a plain-language brief into a storefront you can edit.", art: "store" },
   { title: "Flight Delay Intelligence", type: "Data · Machine learning", text: "A data pipeline and forecasting API for estimating flight delays.", art: "forecast" },
-  { title: "OTTER Protocol", type: "Blockchain", text: "A web app for connecting wallets, minting NFTs and community voting.", art: "protocol" },
+  { title: "Blood Lab", type: "AI · Health tech", text: "Reads blood test reports from photos or PDFs and explains the results in plain language.", art: "report" },
 ] as const;

@@ -142,15 +142,15 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
     );
   }
   return (
-    <div className="company-work-art company-art-protocol" aria-hidden="true">
+    <div className="company-work-art company-art-report" aria-hidden="true">
       <svg viewBox="0 0 290 150" fill="none">
-        <path d="m145 75-65-32m65 32 64-32m-64 32 64 32m-64-32-65 32" stroke="#b88c76" strokeWidth="1.5" strokeDasharray="5 5" />
-        <rect x="120" y="50" width="50" height="50" rx="12" fill="#9a3412" />
-        <path d="m145 61 13 7v14l-13 7-13-7V68l13-7Zm-13 7 13 7 13-7m-13 7v14" stroke="#fdfcfb" strokeWidth="1.5" strokeLinejoin="round" />
-        <g fill="#fdfcfb" stroke="#b88c76" strokeWidth="1.5">
-          <circle cx="80" cy="43" r="11" /><circle cx="209" cy="43" r="11" />
-          <circle cx="80" cy="107" r="11" /><circle cx="209" cy="107" r="11" />
-        </g>
+        <path d="M93 46V31a8 8 0 0 1 8-8h15m64 0h15a8 8 0 0 1 8 8v15m0 57v15a8 8 0 0 1-8 8h-15m-64 0h-15a8 8 0 0 1-8-8v-15" stroke="#c89379" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M119 15h39l23 23v80a9 9 0 0 1-9 9h-53a9 9 0 0 1-9-9V24a9 9 0 0 1 9-9Z" fill="#fdfcfb" stroke="#daa78f" />
+        <path d="M158 15v18a5 5 0 0 0 5 5h18" fill="#f3d5c5" stroke="#daa78f" />
+        <path d="M133 43c-4 6-9 10-9 15a9 9 0 0 0 18 0c0-5-5-9-9-15Z" fill="#c2410c" />
+        <path d="M123 83h42m-42 10h37m-37 10h26" stroke="#b78d78" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="170" y="72" width="33" height="33" rx="10" fill="#9a3412" />
+        <path d="m178 89 5 5 11-11" stroke="#fdfcfb" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </div>
   );
