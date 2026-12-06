@@ -1,0 +1,203 @@
+.company-form-spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #fdfcfb60;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: company-spin .7s linear infinite;
+}
+
+@keyframes company-spin { to { transform: rotate(360deg); } }
+
+.company-confirmation {
+  position: fixed;
+  inset: 0;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 29px 24px;
+  border: 1px solid var(--company-line);
+  border-radius: 20px;
+  background: var(--company-card);
+  color: var(--company-ink);
+  text-align: center;
+  overflow: hidden;
+  box-shadow: 0 20px 64px #1a18153a;
+}
+
+.company-confirmation::backdrop { background: #1a181575; }
+.company-confirmation[open] { animation: company-panel-enter .25s ease-out; }
+.company-confirmation h2 { font-size: clamp(25px, 5vw, 34px); letter-spacing: -.045em; }
+.company-confirmation p { color: var(--company-muted); margin-block: 9px 20px; }
+.company-confirmation .btn-primary { justify-content: center; min-width: 100px; }
+
+.company-confirmation-art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 19px;
+  border-radius: 21px;
+  background: #fae7da;
+  color: var(--company-accent);
+}
+
+.company-confirmation-art svg { width: 41px; height: 41px; }
+.company-confirmation[open] .company-confirmation-art svg { animation: company-check-enter .46s cubic-bezier(.18,.85,.35,1.35) both; }
+.company-confirmation-art i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border-radius: 1.5px;
+  background: #c2410c;
+  opacity: 0;
+}
+.company-confirmation-art i:nth-child(3n) { background: #ef9b64; }
+.company-confirmation-art i:nth-child(3n + 1) { border-radius: 50%; height: 5px; background: #9a3412; }
+.company-confirmation[open] .company-confirmation-art i { animation: company-confetti .9s cubic-bezier(.16,.6,.37,1) both; }
+
+@keyframes company-check-enter {
+  0% { opacity: 0; transform: scale(.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes company-confetti {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  20% { opacity: .9; }
+  65% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--tilt)); }
+}
+
+@keyframes company-panel-enter {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.company-chat {
+  position: fixed;
+  z-index: 55;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.company-chat-launcher { padding: 11px 17px; box-shadow: 0 7px 24px #9a341232; }
+.company-chat-launcher svg { width: 20px; height: 20px; flex: none; }
+.company-chat-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(392px, calc(100vw - 32px));
+  height: min(465px, calc(100dvh - 89px));
+  border: 1px solid #ddc6b7;
+  border-radius: 18px;
+  background: var(--company-card);
+  box-shadow: 0 12px 46px #1a181529;
+  overflow: hidden;
+  animation: company-panel-enter .19s ease-out;
+}
+
+.company-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  border-bottom: 1px solid #e6d8ce;
+  background: linear-gradient(105deg, #fdfcfb, #f8e9df);
+  padding: 12px 13px;
+}
+
+.company-chat-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+  color: #fff7ef;
+  background: var(--company-accent);
+}
+.company-chat-mark svg { width: 21px; height: 21px; }
+.company-chat-header h2 { font-size: 19px; letter-spacing: -.045em; }
+.company-chat-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-inline-start: auto;
+  border-radius: 9px;
+  color: var(--company-muted);
+  cursor: pointer;
+}
+.company-chat-close:hover { background: #c2410c12; }
+.company-chat-close svg { width: 18px; height: 18px; }
+
+.company-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+}
+.company-chat-bubble {
+  width: fit-content;
+  max-width: 91%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  animation: company-panel-enter .18s ease-out;
+}
+.company-chat-assistant { align-self: start; background: #f1efec; border-end-start-radius: 4px; }
+.company-chat-visitor { align-self: end; background: #9a3412; color: #fff9f4; border-end-end-radius: 4px; }
+.company-chat-thinking, .company-chat-notice { color: var(--company-muted); font-size: 12px; padding-inline: 3px; }
+.company-chat-thinking span { display: inline-block; animation: pulse-dot 1.5s ease-in-out infinite; }
+
+.company-chat-controls { padding: 10px 13px 12px; border-top: 1px solid var(--company-line); flex: none; }
+.company-chat-topics { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+.company-chat-topics button {
+  border: 1px solid #e7bdab;
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #9a3412;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.company-chat-topics button:hover { background: #fae7da; }
+.company-chat-form { display: flex; gap: 6px; align-items: stretch; }
+.company-chat-form input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #c9c0b8;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 16px;
+}
+.company-chat-form button {
+  width: 39px;
+  border-radius: 9px;
+  background: var(--company-accent);
+  color: #fdfcfb;
+  cursor: pointer;
+}
+.company-chat :disabled { opacity: .52; cursor: default; }
+.company-chat-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--company-muted);
+}
+.company-chat-footer a { color: var(--company-accent); font-weight: 700; white-space: nowrap; }
+.company-chat-footer a:hover { text-decoration: underline; }

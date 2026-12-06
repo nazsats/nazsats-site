@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { company } from "../lib/company";
 import "./globals.css";
 import "./company.css";
+import "./company-interactions.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(company.url),

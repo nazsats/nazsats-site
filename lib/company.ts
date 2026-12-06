@@ -4,16 +4,16 @@ export const company = {
   url: "https://www.nazsats.com",
   email: "info@nazsats.com",
   github: "https://github.com/nazsats",
-  description: "NAZSATS builds websites, SaaS products and AI tools, and provides blockchain development and digital marketing.",
+  description: "NAZSATS builds AI assistants, SaaS products, websites and blockchain apps, with digital marketing and data integrations.",
 } as const;
 
 export const services = [
-  { id: "ai", title: "AI & automation", text: "Build AI assistants, search company documents and automate repetitive work." },
-  { id: "saas", title: "SaaS & internal tools", text: "Build customer portals, dashboards and subscription products." },
-  { id: "blockchain", title: "Blockchain", text: "Develop smart contracts, wallet integrations and on-chain applications." },
-  { id: "websites", title: "Websites & ecommerce", text: "Launch company websites, storefronts and landing pages that are easy to maintain." },
-  { id: "marketing", title: "Digital marketing", text: "Help customers find you with SEO, landing pages and campaign measurement." },
-  { id: "integrations", title: "Data & integrations", text: "Connect your apps, clean up data and put the reports you need in one place." },
+  { id: "ai", title: "AI & automation", text: "AI assistants that search your documents, answer customers and take repetitive tasks off your plate." },
+  { id: "saas", title: "SaaS & internal tools", text: "Subscription products, customer portals and dashboards for the way your business works." },
+  { id: "blockchain", title: "Blockchain", text: "Smart contracts, wallet integrations and apps that use on-chain data." },
+  { id: "websites", title: "Websites & ecommerce", text: "Company sites, online stores and landing pages you can update yourself." },
+  { id: "marketing", title: "Digital marketing", text: "SEO, campaign landing pages and reporting that shows where inquiries come from." },
+  { id: "integrations", title: "Data & integrations", text: "Connect the apps you already use and bring your data and reports together." },
 ] as const;
 
 export const work = [

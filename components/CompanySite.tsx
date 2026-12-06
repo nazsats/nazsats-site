@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { company, services, work } from "../lib/company";
+import CompanyChat from "./CompanyChat";
 import CompanyContactForm from "./CompanyContactForm";
 import { CompanyArrow, CompanyIcon } from "./CompanyIcon";
 import Globe from "./Globe";
@@ -23,7 +24,7 @@ function Brand() {
   );
 }
 
-export function CompanyFrame({ children, active }: { children: ReactNode; active?: string }) {
+export function CompanyFrame({ children, active, showChat = true }: { children: ReactNode; active?: string; showChat?: boolean }) {
   return (
     <div className="company-site">
       <a className="company-skip" href="#company-content">Skip to content</a>
@@ -54,6 +55,7 @@ export function CompanyFrame({ children, active }: { children: ReactNode; active
           </nav>
         </div>
       </footer>
+      {showChat && <CompanyChat />}
     </div>
   );
 }
@@ -69,13 +71,13 @@ export function CompanyHero() {
       <div className="company-container company-hero-copy">
         <p className="section-badge animate-fade-in">NAZSATS Private Limited</p>
         <h1 className="animate-fade-in-up delay-100">
-          We build<span className="sr-only"> websites, SaaS products, AI tools and blockchain applications.</span>
+          Build with<span className="sr-only"> NAZSATS. AI, software and digital services.</span>
           <span className="company-hero-type" aria-hidden="true"><TypewriterText /></span>
         </h1>
-        <p className="company-lead animate-fade-in-up delay-200">Software development and digital marketing for businesses.</p>
+        <p className="company-lead animate-fade-in-up delay-200">AI assistants, SaaS products, websites, blockchain and digital marketing.</p>
         <div className="company-actions animate-fade-in-up delay-300">
           <a className="btn-primary" href="#services-heading">Explore services <CompanyArrow down /></a>
-          <Link className="btn-secondary" href="/contact">Discuss a project <CompanyArrow /></Link>
+          <Link className="btn-secondary" href="/contact">Start a project <CompanyArrow /></Link>
         </div>
       </div>
       <aside className="company-hero-terminal animate-float" aria-label="Company services">
@@ -185,7 +187,7 @@ export function CompanyIntro({ standalone = false }: { standalone?: boolean }) {
           <p className="company-kicker">Company</p>
           <Heading>{company.legalName}</Heading>
         </div>
-        <p>We’re a software and digital services company registered in Maharashtra, India. We help businesses plan, build and launch digital products.</p>
+        <p>We’re a software and digital services company registered in Maharashtra, India. We build tools that reduce manual work and help businesses serve their customers online.</p>
       </div>
     </section>
   );
@@ -210,8 +212,8 @@ export function ContactPageContent() {
     <section className="company-container company-subpage company-contact-layout">
       <div>
         <p className="company-kicker">Contact</p>
-        <h1>Discuss a project</h1>
-        <p>Tell us what you need, who it’s for and any dates you’re working toward.</p>
+        <h1>Let’s talk about your project.</h1>
+        <p>Share what you want to build, who will use it and when you need it.</p>
         <a className="company-plain-link" href={`mailto:${company.email}`}>{company.email} <CompanyArrow /></a>
       </div>
       <CompanyContactForm />

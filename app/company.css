@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 .company-site {
   --company-paper: var(--color-dark-950);
   --company-card: var(--color-dark-900);
@@ -7,7 +23,8 @@
   --company-line: var(--color-dark-700);
   background: var(--company-paper);
   color: var(--company-ink);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  --company-display: "Space Grotesk", "Segoe UI", sans-serif;
+  font-family: Manrope, "Segoe UI", system-ui, sans-serif;
   line-height: 1.55;
   min-height: 100vh;
 }
@@ -52,8 +69,9 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
-  font-weight: 800;
+  font-family: var(--company-display);
+  font-size: 17px;
+  font-weight: 700;
   letter-spacing: .12em;
 }
 
@@ -124,13 +142,14 @@
 
 .company-site h1, .company-site h2, .company-site h3 {
   color: var(--company-ink);
+  font-family: var(--company-display);
   line-height: 1.06;
-  font-weight: 780;
+  font-weight: 700;
 }
 
 .company-hero h1 {
   font-size: clamp(55px, 7.5vw, 108px);
-  letter-spacing: -.074em;
+  letter-spacing: -.064em;
   line-height: 1.03;
   margin-top: 14px;
 }
@@ -140,7 +159,7 @@
   min-height: 1.13em;
   font-size: .81em;
   line-height: 1.13;
-  letter-spacing: -.062em;
+  letter-spacing: -.052em;
 }
 
 .company-type-caret {
@@ -219,7 +238,7 @@
 .company-section-heading { text-align: center; margin-bottom: 33px; }
 .company-section-heading h2, .company-service { scroll-margin-top: 120px; }
 
-.company-site h2 { font-size: clamp(33px, 4.5vw, 63px); letter-spacing: -.058em; }
+.company-site h2 { font-size: clamp(33px, 4.5vw, 63px); letter-spacing: -.048em; }
 .company-site :is(.company-service, .company-work-copy) :is(h2, h3) {
   font-size: 22px;
   letter-spacing: -.034em;
@@ -296,12 +315,12 @@
 .company-contact-strip h2 { font-size: clamp(29px, 3.6vw, 50px); }
 .company-contact-strip p { margin-top: 9px; color: var(--company-muted); }
 
-.company-footer { padding-block: 34px; border-top: 1px solid var(--company-line); }
+.company-footer { padding-block: 34px 94px; border-top: 1px solid var(--company-line); }
 .company-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .company-footer p { margin-top: 8px; font-size: 13px; color: var(--company-muted); }
 .company-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; }
 .company-subpage { padding-block: clamp(55px, 7vw, 92px); }
-.company-subpage h1 { font-size: clamp(44px, 6vw, 84px); letter-spacing: -.066em; }
+.company-subpage h1 { font-size: clamp(44px, 6vw, 84px); letter-spacing: -.055em; }
 .company-subpage > ul { margin-top: 30px; }
 .company-subpage > .company-intro { align-items: end; }
 .company-contact-layout { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(24px, 6vw, 72px); }

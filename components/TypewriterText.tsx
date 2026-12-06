@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const phrases = ["AI tools.", "websites.", "SaaS products.", "blockchain apps."];
+const phrases = ["AI that works.", "better software.", "connected tools."];
 
 export default function TypewriterText() {
   const [displayed, setDisplayed] = useState(phrases[0]);
@@ -56,7 +56,7 @@ export default function TypewriterText() {
         <span className="gradient-text-animated">{displayed}</span>
         <span className="company-type-caret" />
       </span>
-      <span className="company-type-static gradient-text">AI & software.</span>
+      <span className="company-type-static gradient-text">{phrases[0]}</span>
     </>
   );
 }

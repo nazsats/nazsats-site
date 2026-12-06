@@ -18,7 +18,7 @@ const UPDATED = "6 December 2026";
 
 export default function BloodLabPrivacyPage() {
   return (
-    <CompanyFrame>
+    <CompanyFrame showChat={false}>
     <article className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-3xl font-bold tracking-tight">Blood Lab — Privacy Policy</h1>
       <p className="mt-2 text-sm text-[var(--muted,#6B7280)]">Last updated: {UPDATED}</p>
