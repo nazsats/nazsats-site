@@ -7,6 +7,7 @@ const tabs = [
   { href: "/admin", label: "Blog", exact: true },
   { href: "/admin/log", label: "Track Record" },
   { href: "/admin/coding", label: "Coding Time" },
+  { href: "/admin/interns", label: "Interns" },
 ];
 
 /**

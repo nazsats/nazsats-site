@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { isSiteAdmin } from "./admin-access";
 
 /**
  * Auth-aware Supabase client for server components, server actions, and route
@@ -35,4 +36,9 @@ export async function getCurrentUser() {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
+}
+
+export async function getSiteAdmin() {
+  const user = await getCurrentUser();
+  return isSiteAdmin(user) ? user : null;
 }

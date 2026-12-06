@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSiteAdmin } from "./lib/supabase/admin-access";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -28,25 +29,34 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isLoginPage = pathname === "/admin/login";
-
-  // Guard everything under /admin except the login page.
-  if (pathname.startsWith("/admin") && !isLoginPage && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
-    return NextResponse.redirect(url);
+  if (pathname === "/interns" || pathname.startsWith("/interns/")) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
 
-  // If already logged in, skip the login page.
-  if (isLoginPage && user) {
+  const isLoginPage = pathname === "/admin/login";
+  const isAdmin = isSiteAdmin(user);
+  const redirectTo = (destination: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin";
-    return NextResponse.redirect(url);
+    url.pathname = destination;
+    url.search = "";
+    const destinationResponse = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => destinationResponse.cookies.set(cookie));
+    destinationResponse.headers.set("Cache-Control", "private, no-store");
+    return destinationResponse;
+  };
+
+  if (!isLoginPage && !isAdmin) return redirectTo(user ? "/interns" : "/admin/login");
+  if (isLoginPage && isAdmin) return redirectTo("/admin");
+  if (pathname === "/admin/interns" || pathname.startsWith("/admin/interns/")) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/interns/:path*"],
 };

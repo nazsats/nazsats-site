@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "../../../../lib/supabase/server";
+import { getSiteAdmin } from "../../../../lib/supabase/server";
 import {
   getRunningSession,
   startSession,
@@ -17,7 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 
 async function requireOwner() {
-  const user = await getCurrentUser();
+  const user = await getSiteAdmin();
   return user ? null : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 

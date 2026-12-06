@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getCurrentUser, getServerSupabase } from "../../lib/supabase/server";
+import { getSiteAdmin, getServerSupabase } from "../../lib/supabase/server";
 import { getServiceClient } from "../../lib/supabase/service";
 import { generateDraft } from "../../lib/openai";
 import { slugify } from "../../lib/posts";
@@ -29,7 +29,7 @@ async function logPublished(slug: string, title: string) {
 
 /** Throws (redirects to login) if no user is signed in. */
 async function requireUser() {
-  const user = await getCurrentUser();
+  const user = await getSiteAdmin();
   if (!user) redirect("/admin/login");
   return user;
 }

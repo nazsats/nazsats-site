@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "../../../lib/supabase/server";
+import { getSiteAdmin } from "../../../lib/supabase/server";
 import { getServiceClient } from "../../../lib/supabase/service";
 import { logActivity, type ActivityKind } from "../../../lib/activity";
 
 async function requireUser() {
-  const user = await getCurrentUser();
+  const user = await getSiteAdmin();
   if (!user) redirect("/admin/login");
   return user;
 }
