@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { dayIsValid, DOCUMENTS, isUuid, parseProfile, readField, todayInIndia } from "../../../lib/interns";
-import { getSiteAdmin } from "../../../lib/supabase/server";
+import { getServerSupabase, getSiteAdmin } from "../../../lib/supabase/server";
 import { getServiceClient } from "../../../lib/supabase/service";
 
 async function requireOwner() {
@@ -56,6 +56,31 @@ export async function editIntern(form: FormData) {
   finish(error ? "save_error" : "profile_saved", id);
 }
 
+export async function reviewPortalAccount(form: FormData) {
+  await requireOwner();
+  const target_intern = readField(form, "intern_id");
+  const decision = readField(form, "decision");
+  if (!isUuid(target_intern) || (decision !== "approve" && decision !== "suspend")) finish("invalid", target_intern);
+  const { data, error } = await (await getServerSupabase()).rpc("review_portal_account", {
+    target_intern, allow_access: decision === "approve",
+  });
+  finish(error || !data ? "save_error" : decision === "approve" ? "account_approved" : "account_suspended", target_intern);
+}
+
+export async function reviewPortalBrowser(form: FormData) {
+  await requireOwner();
+  const target_intern = readField(form, "intern_id");
+  const target_browser = readField(form, "browser_id");
+  const decision = readField(form, "decision");
+  if (!isUuid(target_intern) || !isUuid(target_browser) || (decision !== "approved" && decision !== "revoked")) {
+    finish("invalid", target_intern);
+  }
+  const { data, error } = await (await getServerSupabase()).rpc("review_portal_browser", {
+    target_intern, target_browser, decision,
+  });
+  finish(error || !data ? "save_error" : decision === "approved" ? "browser_approved" : "browser_revoked", target_intern);
+}
+
 export async function addAssignment(form: FormData) {
   const db = await requireOwner();
   const intern_id = readField(form, "intern_id");
@@ -101,7 +126,7 @@ export async function recordWhatsAppUpdate(form: FormData) {
   if (!isUuid(intern_id) || !dayIsValid(work_date) || work_date > todayInIndia()
     || !completed || completed.length > 3000 || blockers.length > 2000 || next_steps.length > 2000) finish("invalid", intern_id);
   const { data: profile } = await db.from("intern_profiles").select("starts_on, ends_on").eq("id", intern_id).maybeSingle();
-  if (!profile || work_date < profile.starts_on || work_date > profile.ends_on) finish("outside_placement", intern_id);
+  if (!profile || work_date < profile.starts_on || (profile.ends_on && work_date > profile.ends_on)) finish("outside_placement", intern_id);
   const { error } = await db.from("intern_daily_updates").insert({
     intern_id, work_date, completed, blockers, next_steps, source: "whatsapp",
   });

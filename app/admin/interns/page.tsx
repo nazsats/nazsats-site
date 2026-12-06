@@ -6,12 +6,12 @@ import { signOut } from "../actions";
 import { getSiteAdmin } from "../../../lib/supabase/server";
 import { getServiceClient } from "../../../lib/supabase/service";
 import {
-  type Profile, type Attendance, type DailyUpdate, type Leave, type Assignment,
-  TASK_STATES, DOC_STATES, DOCUMENTS, attendanceLabel, dayIsValid, dayLabel,
+  type Profile, type Attendance, type DailyUpdate, type Leave, type Assignment, type PortalBrowser,
+  STAFF_TYPES, TASK_STATES, DOC_STATES, DOCUMENTS, attendanceLabel, dayIsValid, dayLabel,
   durationLabel, isUuid, shiftLabel, timeLabel, todayInIndia, wasLate,
 } from "../../../lib/interns";
 import styles from "../../interns/portal.module.css";
-import { addAssignment, addIntern, decideLeave, editIntern, importInterns, recordWhatsAppUpdate, reviewAssignment } from "./actions";
+import { addAssignment, addIntern, decideLeave, editIntern, importInterns, recordWhatsAppUpdate, reviewAssignment, reviewPortalAccount, reviewPortalBrowser } from "./actions";
 
 export const metadata: Metadata = {
   title: "HR admin",
@@ -35,6 +35,10 @@ const messages: Record<string, string> = {
   outside_placement: "The update date must fall within the placement.",
   update_exists: "An update is already recorded for this intern and date.",
   whatsapp_saved: "WhatsApp update saved without creating attendance.",
+  account_approved: "Account approved. Each browser still needs its own approval.",
+  account_suspended: "Account suspended and its browser approvals revoked.",
+  browser_approved: "Browser approved.",
+  browser_revoked: "Browser approval revoked.",
 };
 
 function ProfileFields({ profile, today }: { profile?: Profile; today: string }) {
@@ -43,31 +47,72 @@ function ProfileFields({ profile, today }: { profile?: Profile; today: string })
       <label>Full name<input name="full_name" required maxLength={120} defaultValue={profile?.full_name} /></label>
       {profile ? <label>Email<input value={profile.email} readOnly /></label>
         : <label>Joining email<input type="email" name="email" required maxLength={254} /></label>}
-      <label>Internship role<input name="role_title" maxLength={120} defaultValue={profile?.role_title} /></label>
+      <label>Staff type<select name="worker_type" defaultValue={profile?.worker_type ?? "intern"}>
+        {Object.entries(STAFF_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <label>Role title<input name="role_title" maxLength={120} defaultValue={profile?.role_title} /></label>
     </div>
     <div className={styles.fields}>
       <label>Joining date<input type="date" name="starts_on" required defaultValue={profile?.starts_on ?? today} /></label>
-      <label>Last placement date<input type="date" name="ends_on" required defaultValue={profile?.ends_on} /></label>
+      <label>Last day (optional for employees)<input type="date" name="ends_on" defaultValue={profile?.ends_on ?? undefined} /></label>
       <label>Shift start (IST)<input type="time" name="shift_start" required defaultValue={profile?.shift_start.slice(0, 5) ?? "12:00"} /></label>
       <label>Shift end (IST)<input type="time" name="shift_end" required defaultValue={profile?.shift_end.slice(0, 5) ?? "16:00"} /></label>
     </div>
   </>;
 }
 
+const browserColumns = "id,intern_id,label,browser_details,status,requested_at,reviewed_at,last_used_at";
+
+function accountState(profile: Profile) {
+  if (!profile.enabled) return "Disabled";
+  if (profile.access_approved_at) return "Approved";
+  return profile.auth_user_id ? "Pending approval" : "Awaiting email verification";
+}
+
+function AccessPanel({ profile, browsers }: { profile: Profile; browsers: PortalBrowser[] }) {
+  return <section className={styles.card}>
+    <h2>Account and device access</h2>
+    <p className={styles.muted}>{profile.email}</p>
+    <div className={styles.row}>
+      <span className={styles.status}>{accountState(profile)}</span>
+      {profile.auth_user_id && profile.enabled && <form action={reviewPortalAccount}>
+        <input name="intern_id" type="hidden" value={profile.id} />
+        <button className={profile.access_approved_at ? styles.secondary : styles.button}
+          name="decision" value={profile.access_approved_at ? "suspend" : "approve"}>
+          {profile.access_approved_at ? "Suspend account and revoke browsers" : "Approve account"}
+        </button>
+      </form>}
+    </div>
+    <p className={styles.muted}>Confirm the browser name with the person before approving. An approved account also needs an approved browser.</p>
+    {browsers.length ? <ul className={styles.list}>{browsers.map((browser) => <li className={styles.item} key={browser.id}>
+      <div className={styles.row}><h3>{browser.label}</h3><span className={styles.status}>{browser.status}</span></div>
+      <p className={styles.muted}>Requested {dayLabel(todayInIndia(new Date(browser.requested_at)))} at {timeLabel(browser.requested_at)} IST</p>
+      {browser.browser_details && <details className={styles.details}><summary>Reported browser details</summary><p className={styles.muted}>{browser.browser_details}</p></details>}
+      {browser.last_used_at && <p className={styles.muted}>Last used {dayLabel(todayInIndia(new Date(browser.last_used_at)))} at {timeLabel(browser.last_used_at)} IST</p>}
+      {browser.status !== "revoked" && profile.enabled && <form action={reviewPortalBrowser} className={styles.row}>
+        <input name="intern_id" type="hidden" value={profile.id} />
+        <input name="browser_id" type="hidden" value={browser.id} />
+        {browser.status === "pending" && <button name="decision" value="approved" className={styles.button}>Approve browser</button>}
+        <button name="decision" value="revoked" className={styles.secondary}>{browser.status === "pending" ? "Reject request" : "Revoke browser"}</button>
+      </form>}
+    </li>)}</ul> : <p className={styles.muted}>No browser requests yet.</p>}
+  </section>;
+}
+
 function InternDetail({
-  profile, today, shifts, updates, assignments, leaves,
-}: { profile: Profile; today: string; shifts: Attendance[]; updates: DailyUpdate[]; assignments: Assignment[]; leaves: Leave[] }) {
-  const dateMax = today <= profile.ends_on ? today : profile.ends_on;
+  profile, today, shifts, updates, assignments, leaves, browsers,
+}: { profile: Profile; today: string; shifts: Attendance[]; updates: DailyUpdate[]; assignments: Assignment[]; leaves: Leave[]; browsers: PortalBrowser[] }) {
+  const dateMax = profile.ends_on && profile.ends_on < today ? profile.ends_on : today;
   return <>
     <section className={styles.card}>
       <h2>{profile.full_name}</h2>
-      <p className={styles.muted}>Monday–Friday · {shiftLabel(profile)} · {dayLabel(profile.starts_on)} – {dayLabel(profile.ends_on)}</p>
+      <p className={styles.muted}>Monday–Friday · {shiftLabel(profile)} · {dayLabel(profile.starts_on)}{profile.ends_on ? ` – ${dayLabel(profile.ends_on)}` : " onward"}</p>
       <details className={styles.details}>
         <summary>Edit placement and onboarding status</summary>
         <form className={styles.form} action={editIntern}>
           <input type="hidden" name="id" value={profile.id} />
           <ProfileFields profile={profile} today={today} />
-          <label className={styles.checkbox}><input type="checkbox" name="enabled" defaultChecked={profile.enabled} /> Allow portal access</label>
+          <label className={styles.checkbox}><input type="checkbox" name="enabled" defaultChecked={profile.enabled} /> Eligible to request portal access</label>
           <h3>Document checklist</h3>
           <p className={styles.muted}>Record receipt and review status. Store identity documents only in your approved private records.</p>
           <div className={styles.fields}>{(Object.entries(DOCUMENTS) as [keyof typeof DOCUMENTS, string][]).map(([name, label]) =>
@@ -78,6 +123,7 @@ function InternDetail({
         </form>
       </details>
     </section>
+    <AccessPanel profile={profile} browsers={browsers} />
     <div className={styles.grid}>
       <div>
         <section className={styles.card}>
@@ -166,22 +212,26 @@ export default async function HRDashboard({ searchParams }: { searchParams: Prom
   const { data, error } = await db.from("intern_profiles").select("*").order("full_name").returns<Profile[]>();
   const roster = data ?? [];
   const profile = params.intern && isUuid(params.intern) ? roster.find((item) => item.id === params.intern) : undefined;
-  const [attendance, updatesForDay, leaveForDay, pending] = error ? [] : await Promise.all([
+  const [attendance, updatesForDay, leaveForDay, pending, browserRequests] = error ? [] : await Promise.all([
     db.from("intern_attendance").select("*").eq("work_date", date).returns<Attendance[]>(),
     db.from("intern_daily_updates").select("intern_id,source").eq("work_date", date).returns<Pick<DailyUpdate, "intern_id" | "source">[]>(),
     db.from("intern_leave_requests").select("intern_id").eq("status", "approved").lte("start_date", date).gte("end_date", date).returns<Pick<Leave, "intern_id">[]>(),
     db.from("intern_leave_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    db.from("portal_browsers").select("intern_id").eq("status", "pending").returns<Pick<PortalBrowser, "intern_id">[]>(),
   ]);
   const detail = profile ? await Promise.all([
     db.from("intern_attendance").select("*").eq("intern_id", profile.id).order("work_date", { ascending: false }).returns<Attendance[]>(),
     db.from("intern_daily_updates").select("*").eq("intern_id", profile.id).order("work_date", { ascending: false }).returns<DailyUpdate[]>(),
     db.from("intern_assignments").select("*").eq("intern_id", profile.id).order("created_at", { ascending: false }).returns<Assignment[]>(),
     db.from("intern_leave_requests").select("*").eq("intern_id", profile.id).order("start_date", { ascending: false }).returns<Leave[]>(),
+    db.from("portal_browsers").select(browserColumns).eq("intern_id", profile.id).order("requested_at", { ascending: false }).returns<PortalBrowser[]>(),
   ]) : null;
-  const hasError = !!error || [attendance, updatesForDay, leaveForDay, pending, ...(detail ?? [])].some((item) => item?.error);
+  const hasError = !!error || [attendance, updatesForDay, leaveForDay, pending, browserRequests, ...(detail ?? [])].some((item) => item?.error);
+  const approvalQueue = roster.filter((item) => item.enabled && item.auth_user_id &&
+    (!item.access_approved_at || browserRequests?.data?.some((request) => request.intern_id === item.id)));
   const sessions = attendance?.data ?? [];
   const dayUpdates = updatesForDay?.data ?? [];
-  const notice = params.status && messages[params.status];
+  const notice = params.status && Object.hasOwn(messages, params.status) ? messages[params.status] : null;
 
   return <section className={styles.page}><div className={styles.shell}>
     <AdminNav signOut={signOut} />
@@ -202,6 +252,15 @@ export default async function HRDashboard({ searchParams }: { searchParams: Prom
         <div className={styles.metric}><dt>Leave awaiting review</dt><dd>{pending?.count ?? 0}</dd></div>
       </dl>
       <section className={styles.card}>
+        <h2>Approval queue</h2>
+        {approvalQueue.length ? <ul className={styles.list}>{approvalQueue.map((item) => (
+          <li className={styles.item} key={item.id}>
+            <Link href={`/admin/interns?date=${date}&intern=${item.id}`}>{item.full_name}</Link>
+            <p className={styles.muted}>{accountState(item)} · {browserRequests?.data?.filter((request) => request.intern_id === item.id).length ?? 0} pending browsers</p>
+          </li>
+        ))}</ul> : <p className={styles.muted}>No accounts or browsers waiting for review.</p>}
+      </section>
+      <section className={styles.card}>
         <h2>Team roster</h2>
         <form className={styles.row}>
           <label>Attendance date (IST)<input name="date" type="date" defaultValue={date} required /></label>
@@ -209,7 +268,7 @@ export default async function HRDashboard({ searchParams }: { searchParams: Prom
           <button className={styles.secondary}>Show day</button>
         </form>
         {roster.length ? <div className={styles.tableWrap}><table className={styles.table}>
-          <thead><tr><th>Intern</th><th>Shift</th><th>Attendance</th><th>Time recorded</th><th>Daily update</th><th>Onboarding</th></tr></thead>
+          <thead><tr><th>Staff member</th><th>Portal access</th><th>Shift</th><th>Attendance</th><th>Time recorded</th><th>Daily update</th><th>Onboarding</th></tr></thead>
           <tbody>{roster.map((item) => {
             const shift = sessions.find((row) => row.intern_id === item.id);
             const update = dayUpdates.find((row) => row.intern_id === item.id);
@@ -217,6 +276,7 @@ export default async function HRDashboard({ searchParams }: { searchParams: Prom
             const verified = Object.values(item.document_status).filter((value) => value === "verified").length;
             return <tr key={item.id}>
               <td><Link href={`/admin/interns?date=${date}&intern=${item.id}`}>{item.full_name}</Link></td>
+              <td>{STAFF_TYPES[item.worker_type]} · {accountState(item)}</td>
               <td>{shiftLabel(item)}</td>
               <td><span className={styles.status} data-tone={state === "Checked in" ? "positive" : state === "No attendance" ? "attention" : undefined}>{state}</span>{shift && wasLate(shift) ? " · Late" : ""}</td>
               <td>{shift?.checked_out_at ? durationLabel(shift.checked_in_at, shift.checked_out_at) : "—"}</td>
@@ -227,12 +287,12 @@ export default async function HRDashboard({ searchParams }: { searchParams: Prom
         </table></div> : <p className={styles.muted}>Import the prepared roster or add an intern below.</p>}
       </section>
       {profile && detail && <InternDetail profile={profile} today={today} shifts={detail[0].data ?? []} updates={detail[1].data ?? []}
-        assignments={detail[2].data ?? []} leaves={detail[3].data ?? []} />}
+        assignments={detail[2].data ?? []} leaves={detail[3].data ?? []} browsers={detail[4].data ?? []} />}
       <section className={styles.card}>
         <h2>Manage roster</h2>
         <details className={styles.details}>
-          <summary>Add an intern</summary>
-          <form className={styles.form} action={addIntern}><ProfileFields today={today} /><button className={styles.button}>Add intern</button></form>
+          <summary>Add a staff member</summary>
+          <form className={styles.form} action={addIntern}><ProfileFields today={today} /><button className={styles.button}>Add staff member</button></form>
         </details>
         <details className={styles.details}>
           <summary>Import the private roster</summary>

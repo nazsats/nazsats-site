@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "../../../lib/supabase/browser";
+import { OWNER_EMAIL } from "../../../lib/supabase/admin-access";
+import { sendOwnerLoginLink } from "../../interns/actions";
 
 export default function AdminLogin() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -16,7 +17,7 @@ export default function AdminLogin() {
     setError("");
     setLoading(true);
     const supabase = getBrowserSupabase();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email: OWNER_EMAIL, password });
     setLoading(false);
     if (error) {
       setError(error.message);
@@ -32,16 +33,16 @@ export default function AdminLogin() {
         <h1 className="text-3xl font-black text-slate-200 mb-2">
           Admin <span className="gradient-text">Login</span>
         </h1>
-        <p className="text-slate-500 text-sm mb-6">Sign in to manage blog posts.</p>
+        <p className="text-slate-500 text-sm mb-6">Sign in with the NAZSATS owner account.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs text-slate-500 mb-1">Email</label>
+            <label htmlFor="owner-email" className="block text-xs text-slate-500 mb-1">Owner email</label>
             <input
+              id="owner-email"
               type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              readOnly
+              value={OWNER_EMAIL}
               className="w-full rounded-lg bg-slate-900/[0.035] border border-slate-900/[0.10] px-4 py-2.5 text-slate-200 text-sm outline-none focus:border-orange-500/50"
             />
           </div>
@@ -61,6 +62,9 @@ export default function AdminLogin() {
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? "Signing in…" : "Sign in →"}
           </button>
+        </form>
+        <form action={sendOwnerLoginLink} className="mt-4">
+          <button className="text-sm underline underline-offset-4">Email a sign-in link to the owner</button>
         </form>
       </div>
     </div>

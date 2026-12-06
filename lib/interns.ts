@@ -8,6 +8,7 @@ export const DOCUMENTS = {
 } as const;
 export const DOC_STATES = ["pending", "received", "verified"] as const;
 export const TASK_STATES = { todo: "To do", doing: "In progress", submitted: "Submitted", done: "Done" } as const;
+export const STAFF_TYPES = { intern: "Intern", employee: "Employee", hr_intern: "HR intern" } as const;
 
 export type Profile = {
   id: string;
@@ -15,11 +16,24 @@ export type Profile = {
   email: string;
   role_title: string;
   starts_on: string;
-  ends_on: string;
+  ends_on: string | null;
   shift_start: string;
   shift_end: string;
   enabled: boolean;
+  worker_type: keyof typeof STAFF_TYPES;
+  access_approved_at: string | null;
+  auth_user_id: string | null;
   document_status: Partial<Record<keyof typeof DOCUMENTS, typeof DOC_STATES[number]>>;
+};
+export type PortalBrowser = {
+  id: string;
+  intern_id: string;
+  label: string;
+  browser_details: string;
+  status: "pending" | "approved" | "revoked";
+  requested_at: string;
+  reviewed_at: string | null;
+  last_used_at: string | null;
 };
 export type Attendance = {
   intern_id: string;
@@ -89,7 +103,7 @@ export function dayIsValid(value: string) {
 
 export function isWorkDay(profile: Pick<Profile, "starts_on" | "ends_on" | "enabled">, day: string) {
   const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-  return profile.enabled && day >= profile.starts_on && day <= profile.ends_on && weekday >= 1 && weekday <= 5;
+  return profile.enabled && day >= profile.starts_on && (!profile.ends_on || day <= profile.ends_on) && weekday >= 1 && weekday <= 5;
 }
 
 export function durationLabel(inTime: string, outTime: string) {
@@ -125,7 +139,7 @@ export function readField(form: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-type ProfileInput = Pick<Profile, "email" | "full_name" | "role_title" | "starts_on" | "ends_on" | "shift_start" | "shift_end" | "document_status">;
+type ProfileInput = Pick<Profile, "email" | "full_name" | "role_title" | "starts_on" | "ends_on" | "shift_start" | "shift_end" | "document_status" | "worker_type">;
 
 export function parseProfile(input: Record<string, unknown>): ProfileInput | null {
   const val = (key: string, fallback = "") => typeof input[key] === "string" ? input[key].trim() : fallback;
@@ -133,13 +147,15 @@ export function parseProfile(input: Record<string, unknown>): ProfileInput | nul
   const full_name = val("full_name");
   const role_title = val("role_title");
   const starts_on = val("starts_on");
-  const ends_on = val("ends_on");
+  const ends_on = val("ends_on") || null;
   const shift_start = val("shift_start", "12:00");
   const shift_end = val("shift_end", "16:00");
+  const worker_type = val("worker_type", "intern");
   const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
   if (!emailIsValid(email) || !full_name || full_name.length > 120 || role_title.length > 120
-    || !dayIsValid(starts_on) || !dayIsValid(ends_on) || starts_on > ends_on
-    || !clock.test(shift_start) || !clock.test(shift_end) || shift_start >= shift_end) return null;
+    || !dayIsValid(starts_on) || (ends_on ? !dayIsValid(ends_on) || starts_on > ends_on : worker_type !== "employee")
+    || !clock.test(shift_start) || !clock.test(shift_end) || shift_start >= shift_end
+    || (worker_type !== "intern" && worker_type !== "employee" && worker_type !== "hr_intern")) return null;
 
   const document_status: ProfileInput["document_status"] = {};
   if (input.document_status && typeof input.document_status === "object") {
@@ -148,5 +164,5 @@ export function parseProfile(input: Record<string, unknown>): ProfileInput | nul
       if (status === "pending" || status === "received" || status === "verified") document_status[key] = status;
     }
   }
-  return { email, full_name, role_title, starts_on, ends_on, shift_start, shift_end, document_status };
+  return { email, full_name, role_title, starts_on, ends_on, shift_start, shift_end, document_status, worker_type };
 }

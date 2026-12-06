@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getServerSupabase } from "../../lib/supabase/server";
+import { getPortalSupabase } from "../../lib/supabase/server";
 import { isSiteAdmin } from "../../lib/supabase/admin-access";
 import {
-  type Assignment, type Attendance, type DailyUpdate, type Leave, type Profile, TASK_STATES,
+  type Assignment, type Attendance, type DailyUpdate, type Leave, type Profile, STAFF_TYPES, TASK_STATES,
   dayLabel, durationLabel, isWorkDay, shiftLabel, timeLabel, todayInIndia, wasLate,
 } from "../../lib/interns";
-import { recordAttendance, requestLeave, saveDailyUpdate, sendLoginLink, signOutIntern, updateAssignment } from "./actions";
+import { recordAttendance, requestBrowserApproval, requestLeave, saveDailyUpdate, sendLoginLink, signOutIntern, updateAssignment } from "./actions";
 import styles from "./portal.module.css";
 
 export const metadata: Metadata = {
@@ -18,10 +18,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const notices: Record<string, string> = {
-  link_sent: "If that address is on the roster, check your email for a sign-in link. Open it in this browser.",
+  link_sent: "Check your email for a sign-in link. Open it in the browser where you requested it.",
   invalid_email: "Enter a valid email address.",
   invalid_link: "This sign-in link could not be used. Request a fresh link and open it in this browser.",
-  no_access: "Your email is not linked to an active placement. Contact your reporting manager.",
+  no_access: "This account or browser doesn’t have access. Contact the NAZSATS owner if you need help.",
   checked_in: "Check-in recorded.",
   checked_out: "Check-out recorded.",
   no_open_shift: "There’s no open check-in to close.",
@@ -37,6 +37,16 @@ const notices: Record<string, string> = {
   invalid: "Check the required fields and try again.",
   save_error: "The portal could not complete the request. Please try again or contact your reporting manager.",
   setup: "The portal is awaiting setup by your reporting manager.",
+  invalid_browser_label: "Enter a name for this browser, up to 100 characters.",
+  browser_requested: "Browser approval requested.",
+};
+
+const accessMessages: Record<string, string> = {
+  request_browser: "Your email is verified. Request approval for this browser to continue.",
+  pending_account: "The owner needs to approve your account and this browser. Check again after approval.",
+  pending_browser: "Your account is approved. The owner still needs to approve this browser.",
+  revoked: "This browser’s approval was revoked. You can request a new review.",
+  unavailable: notices.no_access,
 };
 
 function DailyForm({ entry, update }: { entry: Attendance; update?: DailyUpdate }) {
@@ -54,23 +64,37 @@ function DailyForm({ entry, update }: { entry: Attendance; update?: DailyUpdate 
 
 export default async function InternPortal({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
-  const supabase = await getServerSupabase();
+  const supabase = await getPortalSupabase();
   const { data: { user } } = await supabase.auth.getUser();
-  const profileResult = user ? await supabase.from("intern_profiles").select("*").maybeSingle<Profile>() : null;
+  const owner = isSiteAdmin(user);
+  const access = user && !owner ? await supabase.rpc("portal_browser_status") : null;
+  const browserState = typeof access?.data === "string" ? access.data : "unavailable";
+  const profileResult = browserState === "approved"
+    ? await supabase.from("intern_profiles").select("*").maybeSingle<Profile>() : null;
   const profile = profileResult?.data;
-  const notice = (status && notices[status]) || (profileResult?.error ? notices.setup : "");
+  const notice = status && Object.hasOwn(notices, status)
+    ? notices[status] : access?.error || profileResult?.error ? notices.setup : "";
+  const canRequest = browserState === "request_browser" || browserState === "revoked";
+  const awaiting = browserState === "pending_account" || browserState === "pending_browser";
   if (!profile) return (
     <section className={styles.page}><div className={styles.shell}>
       <header className={styles.hero}><div><p className={styles.kicker}>NAZSATS</p><h1>Intern portal</h1><p>Manage your shift, report your work, and request leave.</p></div></header>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
       <div className={`${styles.card} ${styles.signin}`}>
-        <h2>{user ? "Your sign-in" : "Sign in"}</h2>
+        <h2>{user ? owner ? "Owner access" : "Account and browser approval" : "Sign in"}</h2>
         {user ? <>
-          <p className={styles.muted}>{isSiteAdmin(user) ? "Open the owner dashboard to manage the intern team." : notices.no_access}</p>
-          <div className={styles.row}>{isSiteAdmin(user) && <Link href="/admin/interns">Owner dashboard</Link>}
+          <p className={styles.muted}>{owner ? "Open the HR dashboard to manage accounts and browser approvals."
+            : access?.error ? notices.setup : accessMessages[browserState] ?? notices.no_access}</p>
+          {canRequest && <form action={requestBrowserApproval} className={styles.form}>
+            <label>Browser or device name<input name="label" required maxLength={100} placeholder="Work laptop · Chrome" /></label>
+            <button className={styles.button}>Request approval</button>
+          </form>}
+          <div className={styles.row}>
+            {owner && <Link href="/admin/interns">Owner dashboard</Link>}
+            {awaiting && <a href="/interns">Check approval status</a>}
             <form action={signOutIntern}><button className={styles.secondary}>Sign out</button></form></div>
         </> : <form action={sendLoginLink} className={styles.form}>
-          <label>Email from your joining letter<input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></label>
+          <label>Email registered with NAZSATS<input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="you@example.com" /></label>
           <button className={styles.button}>Email me a sign-in link</button>
           <Link className={styles.muted} href="/admin/login">Owner sign-in</Link>
         </form>}
@@ -79,6 +103,7 @@ export default async function InternPortal({ searchParams }: { searchParams: Pro
   );
 
   const today = todayInIndia();
+  await supabase.rpc("record_portal_browser_use");
   const [shifts, daily, leave, tasks, openShift] = await Promise.all([
     supabase.from("intern_attendance").select("*").order("work_date", { ascending: false }).limit(14).returns<Attendance[]>(),
     supabase.from("intern_daily_updates").select("*").order("work_date", { ascending: false }).limit(14).returns<DailyUpdate[]>(),
@@ -101,7 +126,7 @@ export default async function InternPortal({ searchParams }: { searchParams: Pro
     <section className={styles.page}><div className={styles.shell}>
       <header className={styles.hero}>
         <div><p className={styles.kicker}>NAZSATS Intern Portal</p><h1>Hello, {profile.full_name.split(/\s+/)[0]}.</h1>
-          <p>{profile.role_title || "Remote internship"} · {dayLabel(profile.starts_on)} – {dayLabel(profile.ends_on)}</p></div>
+          <p>{profile.role_title || STAFF_TYPES[profile.worker_type]} · {dayLabel(profile.starts_on)}{profile.ends_on ? ` – ${dayLabel(profile.ends_on)}` : " onward"}</p></div>
         <form action={signOutIntern}><button className={styles.secondary}>Sign out</button></form>
       </header>
       {notice && <p className={styles.notice} role="status">{notice}</p>}
@@ -145,10 +170,10 @@ export default async function InternPortal({ searchParams }: { searchParams: Pro
           </section>
           <section className={styles.card}>
             <h2>Leave requests</h2>
-            {firstLeaveDay <= profile.ends_on && <form action={requestLeave} className={styles.form}>
+            {(!profile.ends_on || firstLeaveDay <= profile.ends_on) && <form action={requestLeave} className={styles.form}>
               <div className={styles.fields}>
-                <label>From<input name="first_day" type="date" required min={firstLeaveDay} max={profile.ends_on} /></label>
-                <label>Through<input name="last_day" type="date" required min={firstLeaveDay} max={profile.ends_on} /></label>
+                <label>From<input name="first_day" type="date" required min={firstLeaveDay} max={profile.ends_on ?? undefined} /></label>
+                <label>Through<input name="last_day" type="date" required min={firstLeaveDay} max={profile.ends_on ?? undefined} /></label>
               </div>
               <label>Reason<textarea name="reason" required maxLength={1000} /></label>
               <button className={styles.secondary}>Request leave</button>
