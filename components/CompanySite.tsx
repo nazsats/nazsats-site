@@ -3,6 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { company, services, work } from "../lib/company";
 import CompanyContactForm from "./CompanyContactForm";
+import Globe from "./Globe";
+import Tilt from "./Tilt";
+import TypewriterText from "./TypewriterText";
 
 const navigation = [
   { href: "/services", label: "Services" },
@@ -48,7 +51,7 @@ export function CompanyFrame({ children, active }: { children: ReactNode; active
               <Link key={href} href={href} aria-current={href === active ? "page" : undefined}>{label}</Link>
             ))}
           </nav>
-          <Link className="company-header-contact" href="/contact" aria-current={active === "/contact" ? "page" : undefined}>
+          <Link className="btn-primary company-header-contact" href="/contact" aria-current={active === "/contact" ? "page" : undefined}>
             <span>Contact</span> <span aria-hidden="true">↗</span>
           </Link>
         </div>
@@ -73,26 +76,34 @@ export function CompanyFrame({ children, active }: { children: ReactNode; active
 
 export function CompanyHero() {
   return (
-    <section className="company-container company-hero">
-      <div className="company-hero-copy">
-        <p className="company-kicker">Software & digital services</p>
-        <h1>Build what your<br className="company-hero-break" /> business needs.</h1>
-        <p className="company-lead">We build websites, SaaS products and AI tools. We also develop blockchain applications and help businesses reach customers online.</p>
-        <div className="company-actions">
-          <Link className="company-button" href="/contact">Discuss a project <span aria-hidden="true">↗</span></Link>
-          <a className="company-plain-link" href="#services-heading">Explore services <span aria-hidden="true">↓</span></a>
+    <section className="company-hero">
+      <div className="company-hero-grid bg-grid" aria-hidden="true" />
+      <div className="company-globe" aria-hidden="true">
+        <div className="company-globe-halo" />
+        <Globe />
+      </div>
+      <div className="company-container company-hero-copy">
+        <p className="section-badge animate-fade-in">NAZSATS Private Limited</p>
+        <h1 className="animate-fade-in-up delay-100">
+          We build<span className="sr-only"> websites, SaaS products, AI tools and blockchain applications.</span>
+          <span className="company-hero-type" aria-hidden="true"><TypewriterText /></span>
+        </h1>
+        <p className="company-lead animate-fade-in-up delay-200">Software development and digital marketing for businesses.</p>
+        <div className="company-actions animate-fade-in-up delay-300">
+          <a className="btn-primary" href="#services-heading">Explore services <span aria-hidden="true">↓</span></a>
+          <Link className="btn-secondary" href="/contact">Discuss a project <span aria-hidden="true">↗</span></Link>
         </div>
       </div>
-      <figure className="company-flow">
-        <figcaption className="company-flow-caption">Example workflow</figcaption>
-        <div className="company-flow-steps">
-          <div className="company-flow-node"><Icon name="data" /><span>Company documents</span></div>
-          <div className="company-flow-wire" aria-hidden="true" />
-          <div className="company-flow-node company-flow-node-featured"><Icon name="spark" /><span>AI assistant</span></div>
-          <div className="company-flow-wire company-flow-wire-last" aria-hidden="true" />
-          <div className="company-flow-node"><Icon name="web" /><span>Customer support</span></div>
+      <aside className="company-hero-terminal animate-float" aria-label="Company services">
+        <div className="terminal-card">
+          <div className="company-terminal-bar"><span aria-hidden="true" /> nazsats.com</div>
+          <ul>
+            {services.slice(0, 3).map(({ id, icon, title }) => (
+              <li key={id}><a href={`#${id}`}><Icon name={icon} /> {title}</a></li>
+            ))}
+          </ul>
         </div>
-      </figure>
+      </aside>
     </section>
   );
 }
@@ -101,11 +112,15 @@ export function ServicesGrid({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? "h2" : "h3";
   return (
     <ul className="company-services-grid">
-      {services.map(({ icon, title, text }) => (
-        <li className="company-service" key={title}>
-          <span className="company-icon"><Icon name={icon} /></span>
-          <Title>{title}</Title>
-          <p>{text}</p>
+      {services.map(({ id, icon, title, text }) => (
+        <li key={title}>
+          <Tilt max={4}>
+            <div id={id} className="company-service glass-card">
+              <span className="company-icon"><Icon name={icon} /></span>
+              <Title>{title}</Title>
+              <p>{text}</p>
+            </div>
+          </Tilt>
         </li>
       ))}
     </ul>
@@ -117,13 +132,13 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
     return (
       <div className="company-work-art company-art-store" aria-hidden="true">
         <svg viewBox="0 0 290 150" fill="none">
-          <rect x="52" y="17" width="186" height="116" rx="12" fill="#fcfdfd" stroke="#91bcb4" />
-          <path d="M53 39h184" stroke="#c3d9d4" />
-          <circle cx="66" cy="28" r="2.5" fill="#4b887f" /><circle cx="76" cy="28" r="2.5" fill="#8fb6ae" />
-          <rect x="69" y="53" width="60" height="62" rx="6" fill="#c2e6dc" />
-          <path d="m83 99 13-19 10 12 9-13" stroke="#477d73" strokeWidth="2" strokeLinecap="round" />
-          <path d="M145 61h65m-65 12h48m-48 15h56" stroke="#8aa9a3" strokeWidth="3" strokeLinecap="round" />
-          <rect x="145" y="99" width="43" height="12" rx="4" fill="#17685e" />
+          <rect x="52" y="17" width="186" height="116" rx="12" fill="#fdfcfb" stroke="#daa78f" />
+          <path d="M53 39h184" stroke="#ead2c4" />
+          <circle cx="66" cy="28" r="2.5" fill="#c2410c" /><circle cx="76" cy="28" r="2.5" fill="#cda68f" />
+          <rect x="69" y="53" width="60" height="62" rx="6" fill="#f3d5c5" />
+          <path d="m83 99 13-19 10 12 9-13" stroke="#9a3412" strokeWidth="2" strokeLinecap="round" />
+          <path d="M145 61h65m-65 12h48m-48 15h56" stroke="#baa69c" strokeWidth="3" strokeLinecap="round" />
+          <rect x="145" y="99" width="43" height="12" rx="4" fill="#c2410c" />
         </svg>
       </div>
     );
@@ -132,10 +147,10 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
     return (
       <div className="company-work-art company-art-forecast" aria-hidden="true">
         <svg viewBox="0 0 290 150" fill="none">
-          <path d="M43 35h204M43 62h204M43 89h204M43 116h204M43 35v81" stroke="#bdc7e6" />
-          <path d="m43 102 38-15 34 8 37-39 33 14 56-32" stroke="#4d64a7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="m43 108 38-7 34 5 37-21 33 8 56-25" stroke="#788bc4" strokeWidth="2" strokeDasharray="5 6" />
-          <circle cx="152" cy="56" r="5" fill="#f5f7ff" stroke="#4d64a7" strokeWidth="2" />
+          <path d="M43 35h204M43 62h204M43 89h204M43 116h204M43 35v81" stroke="#d8cdc3" />
+          <path d="m43 102 38-15 34 8 37-39 33 14 56-32" stroke="#c2410c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m43 108 38-7 34 5 37-21 33 8 56-25" stroke="#a99d92" strokeWidth="2" strokeDasharray="5 6" />
+          <circle cx="152" cy="56" r="5" fill="#fdfcfb" stroke="#c2410c" strokeWidth="2" />
         </svg>
       </div>
     );
@@ -143,10 +158,10 @@ function WorkArt({ kind }: { kind: typeof work[number]["art"] }) {
   return (
     <div className="company-work-art company-art-protocol" aria-hidden="true">
       <svg viewBox="0 0 290 150" fill="none">
-        <path d="m145 75-65-32m65 32 64-32m-64 32 64 32m-64-32-65 32" stroke="#a899c7" strokeWidth="1.5" strokeDasharray="5 5" />
-        <rect x="120" y="50" width="50" height="50" rx="12" fill="#7463a2" />
-        <path d="m145 61 13 7v14l-13 7-13-7V68l13-7Zm-13 7 13 7 13-7m-13 7v14" stroke="#f6f3fc" strokeWidth="1.5" strokeLinejoin="round" />
-        <g fill="#f9f6fe" stroke="#a899c7" strokeWidth="1.5">
+        <path d="m145 75-65-32m65 32 64-32m-64 32 64 32m-64-32-65 32" stroke="#b88c76" strokeWidth="1.5" strokeDasharray="5 5" />
+        <rect x="120" y="50" width="50" height="50" rx="12" fill="#9a3412" />
+        <path d="m145 61 13 7v14l-13 7-13-7V68l13-7Zm-13 7 13 7 13-7m-13 7v14" stroke="#fdfcfb" strokeWidth="1.5" strokeLinejoin="round" />
+        <g fill="#fdfcfb" stroke="#b88c76" strokeWidth="1.5">
           <circle cx="80" cy="43" r="11" /><circle cx="209" cy="43" r="11" />
           <circle cx="80" cy="107" r="11" /><circle cx="209" cy="107" r="11" />
         </g>
@@ -160,13 +175,17 @@ export function WorkGrid({ standalone = false }: { standalone?: boolean }) {
   return (
     <ul className="company-work-grid">
       {work.map(({ title, type, text, art }) => (
-        <li className="company-work-card" key={title}>
-          <WorkArt kind={art} />
-          <div className="company-work-copy">
-            <p className="company-work-type">{type}</p>
-            <Title>{title}</Title>
-            <p>{text}</p>
-          </div>
+        <li key={title}>
+          <Tilt max={4}>
+            <div className="company-work-card glass-card">
+              <WorkArt kind={art} />
+              <div className="company-work-copy">
+                <p className="company-work-type">{type}</p>
+                <Title>{title}</Title>
+                <p>{text}</p>
+              </div>
+            </div>
+          </Tilt>
         </li>
       ))}
     </ul>
@@ -196,7 +215,7 @@ export function ContactStrip() {
           <h2>Have a project in mind?</h2>
           <p>Tell us what you’re building and when you need it.</p>
         </div>
-        <Link className="company-button" href="/contact">Get in touch <span aria-hidden="true">↗</span></Link>
+        <Link className="btn-primary" href="/contact">Get in touch <span aria-hidden="true">↗</span></Link>
       </div>
     </section>
   );

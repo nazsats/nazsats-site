@@ -45,7 +45,7 @@ export default function CompanyContactForm() {
       <label>What would you like to build?
         <textarea name="message" rows={4} required maxLength={5000} />
       </label>
-      <button className="company-button" disabled={pending} type="submit">
+      <button className="btn-primary" disabled={pending} type="submit">
         {pending ? "Sending…" : "Send message"} <span aria-hidden="true">↗</span>
       </button>
       <p className={status?.error ? "company-form-error" : ""} role="status">

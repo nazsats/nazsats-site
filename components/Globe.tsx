@@ -3,107 +3,116 @@
 import { useEffect, useRef } from "react";
 import createGlobe from "cobe";
 
-/**
- * Real-time rotating 3D Earth, lit for the light theme: a near-white sphere
- * with orange landmasses and markers, so it reads as a diagram rather than a
- * dark object dropped on the page. Auto-rotates; drag to spin. Built on cobe.
- */
 export default function Globe() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointerInteracting = useRef<number | null>(null);
-  const pointerMovement = useRef(0);
-  const phiRef = useRef(0);
+  const dragStart = useRef<number | null>(null);
+  const dragAngle = useRef(0);
+  const draw = useRef<() => void>(() => {});
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let width = 0;
-    const onResize = () => {
-      width = canvas.offsetWidth;
-    };
-    window.addEventListener("resize", onResize);
-    onResize();
-
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let width = canvas.clientWidth;
+    let angle = .6;
     const globe = createGlobe(canvas, {
-      devicePixelRatio: 2,
-      width: width * 2,
-      height: width * 2,
-      phi: 0,
-      theta: 0.25,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.75),
+      width,
+      height: width,
+      phi: angle,
+      theta: .23,
       dark: 0,
-      diffuse: 0.4,
+      diffuse: .7,
       mapSamples: 18000,
-      mapBrightness: 1.2,
-      baseColor: [1, 1, 1],
-      markerColor: [0.91, 0.36, 0.0],
-      glowColor: [1, 0.93, 0.87],
+      mapBrightness: 1.05,
+      mapBaseBrightness: .3,
+      baseColor: [1, .82, .7],
+      markerColor: [.88, .25, .035],
+      glowColor: [1, .93, .87],
       markers: [
-        { location: [37.7595, -122.4367], size: 0.05 }, // San Francisco
-        { location: [40.7128, -74.006], size: 0.06 }, // New York
-        { location: [51.5072, -0.1276], size: 0.05 }, // London
-        { location: [28.6139, 77.209], size: 0.06 }, // New Delhi
-        { location: [35.6762, 139.6503], size: 0.05 }, // Tokyo
-        { location: [1.3521, 103.8198], size: 0.04 }, // Singapore
-        { location: [-33.8688, 151.2093], size: 0.04 }, // Sydney
+        { location: [37.76, -122.44], size: .04 },
+        { location: [40.71, -74.01], size: .05 },
+        { location: [51.51, -.13], size: .045 },
+        { location: [19.08, 72.88], size: .06 },
+        { location: [35.68, 139.65], size: .045 },
+        { location: [1.35, 103.82], size: .035 },
+        { location: [-33.87, 151.21], size: .035 },
       ],
+      arcs: [
+        { from: [19.08, 72.88], to: [51.51, -.13] },
+        { from: [19.08, 72.88], to: [1.35, 103.82] },
+        { from: [40.71, -74.01], to: [51.51, -.13] },
+        { from: [1.35, 103.82], to: [35.68, 139.65] },
+      ],
+      arcColor: [.85, .39, .17],
+      arcWidth: .35,
+      arcHeight: .18,
     });
 
-    let raf = 0;
-    const loop = () => {
-      // Auto-rotate unless the user is dragging.
-      if (pointerInteracting.current === null) {
-        phiRef.current += 0.004;
+    let frame = 0;
+    let lastFrame = 0;
+    let visible = false;
+    draw.current = () => globe.update({ phi: angle + dragAngle.current, width, height: width });
+
+    function tick(now: number) {
+      if (lastFrame && dragStart.current === null) {
+        angle = (angle + Math.min(now - lastFrame, 34) * .00024) % (2 * Math.PI);
       }
-      globe.update({
-        phi: phiRef.current + pointerMovement.current,
-        width: width * 2,
-        height: width * 2,
-      });
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+      lastFrame = now;
+      draw.current();
+      frame = requestAnimationFrame(tick);
+    }
 
-    // Fade in once the first frame is ready.
-    requestAnimationFrame(() => {
-      if (canvas) canvas.style.opacity = "1";
+    function syncRotation() {
+      cancelAnimationFrame(frame);
+      lastFrame = 0;
+      if (visible && !motion.matches) frame = requestAnimationFrame(tick);
+    }
+
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncRotation();
     });
+    intersection.observe(canvas);
+
+    const resize = new ResizeObserver(() => {
+      width = canvas.clientWidth;
+      draw.current();
+    });
+    resize.observe(canvas);
+
+    motion.addEventListener("change", syncRotation);
+    draw.current();
+    canvas.style.opacity = "1";
 
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(frame);
+      intersection.disconnect();
+      resize.disconnect();
+      motion.removeEventListener("change", syncRotation);
       globe.destroy();
-      window.removeEventListener("resize", onResize);
+      draw.current = () => {};
     };
   }, []);
 
   return (
-    <div className="relative w-full aspect-square max-w-[620px] mx-auto">
+    <div className="relative mx-auto aspect-square w-full max-w-[650px]">
       <canvas
         ref={canvasRef}
-        onPointerDown={(e) => {
-          pointerInteracting.current = e.clientX - pointerMovement.current * 100;
-          if (canvasRef.current) canvasRef.current.style.cursor = "grabbing";
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          dragStart.current = event.clientX - dragAngle.current * 120;
+          event.currentTarget.setPointerCapture(event.pointerId);
         }}
-        onPointerUp={() => {
-          pointerInteracting.current = null;
-          if (canvasRef.current) canvasRef.current.style.cursor = "grab";
+        onLostPointerCapture={() => { dragStart.current = null; }}
+        onPointerMove={(event) => {
+          if (!event.isPrimary || dragStart.current === null) return;
+          dragAngle.current = (event.clientX - dragStart.current) / 120;
+          draw.current();
         }}
-        onPointerOut={() => {
-          pointerInteracting.current = null;
-          if (canvasRef.current) canvasRef.current.style.cursor = "grab";
-        }}
-        onPointerMove={(e) => {
-          if (pointerInteracting.current !== null) {
-            const delta = e.clientX - pointerInteracting.current;
-            pointerMovement.current = delta / 100;
-          }
-        }}
-        className="w-full h-full cursor-grab"
-        style={{
-          contain: "layout paint size",
-          opacity: 0,
-          transition: "opacity 1s ease",
-        }}
+        className="h-full w-full touch-pan-y cursor-grab opacity-0 transition-opacity duration-700 active:cursor-grabbing"
+        style={{ contain: "layout paint size" }}
       />
     </div>
   );

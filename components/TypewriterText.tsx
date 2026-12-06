@@ -2,49 +2,61 @@
 
 import { useEffect, useState } from "react";
 
-const phrases = [
-  "AI models that predict.",
-  "dApps that scale.",
-  "Data pipelines that deliver.",
-  "Blockchain solutions that last.",
-  "The future — shipped.",
-];
+const phrases = ["AI tools.", "websites.", "SaaS products.", "blockchain apps."];
 
 export default function TypewriterText() {
-  const [displayed, setDisplayed] = useState("");
-  const [phraseIdx, setPhraseIdx] = useState(0);
-  const [charIdx, setCharIdx] = useState(0);
-  const [deleting, setDeleting] = useState(false);
+  const [displayed, setDisplayed] = useState(phrases[0]);
 
   useEffect(() => {
-    const current = phrases[phraseIdx];
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: ReturnType<typeof setTimeout>;
+    let index = 0;
+    let length = phrases[0].length;
+    let typing = false;
 
-    const timeout = setTimeout(() => {
-      if (!deleting) {
-        if (charIdx < current.length) {
-          setDisplayed(current.slice(0, charIdx + 1));
-          setCharIdx((c) => c + 1);
-        } else {
-          setTimeout(() => setDeleting(true), 1800);
+    function step() {
+      const phrase = phrases[index];
+      if (typing) {
+        length += 1;
+        setDisplayed(phrase.slice(0, length));
+        if (length < phrase.length) {
+          timer = setTimeout(step, 75);
+          return;
         }
-      } else {
-        if (charIdx > 0) {
-          setDisplayed(current.slice(0, charIdx - 1));
-          setCharIdx((c) => c - 1);
-        } else {
-          setDeleting(false);
-          setPhraseIdx((i) => (i + 1) % phrases.length);
-        }
+        typing = false;
+        timer = setTimeout(step, 2500);
+        return;
       }
-    }, deleting ? 40 : 70);
 
-    return () => clearTimeout(timeout);
-  }, [charIdx, deleting, phraseIdx]);
+      length -= 1;
+      setDisplayed(phrase.slice(0, length));
+      if (length === 0) {
+        index = (index + 1) % phrases.length;
+        typing = true;
+      }
+      timer = setTimeout(step, length === 0 ? 230 : 42);
+    }
+
+    function syncMotion() {
+      clearTimeout(timer);
+      if (!motion.matches) timer = setTimeout(step, 2500);
+    }
+
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", syncMotion);
+    };
+  }, []);
 
   return (
-    <span className="gradient-text-animated">
-      {displayed}
-      <span className="animate-pulse ml-0.5 text-orange-400">|</span>
-    </span>
+    <>
+      <span className="company-type-live">
+        <span className="gradient-text-animated">{displayed}</span>
+        <span className="company-type-caret" />
+      </span>
+      <span className="company-type-static gradient-text">AI & software.</span>
+    </>
   );
 }
