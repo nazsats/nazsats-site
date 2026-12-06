@@ -48,6 +48,7 @@ export function CompanyFrame({ children, active, showChat = true }: { children: 
             <p>{company.legalName}<br />Registered in Maharashtra, India</p>
           </div>
           <nav aria-label="Footer navigation">
+            <Link href="/careers">Careers</Link>
             <a href={`mailto:${company.email}`}>{company.email}</a>
           </nav>
         </div>

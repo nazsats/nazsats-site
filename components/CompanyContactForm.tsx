@@ -1,13 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import CompanyCelebration from "./CompanyCelebration";
 import { CompanyArrow } from "./CompanyIcon";
-
-const confetti = [
-  [-108, -30, 75], [-88, -68, 120], [-43, -89, 175], [-8, -102, 125],
-  [44, -89, 210], [84, -72, 160], [110, -37, 125], [120, 10, 140],
-  [91, 52, 165], [48, 72, 210], [-63, 69, 125], [-112, 35, 180],
-];
 
 export default function CompanyContactForm() {
   const [pending, setPending] = useState(false);
@@ -65,15 +60,7 @@ export default function CompanyContactForm() {
         <p className={status?.error ? "company-form-error" : ""} role="status">{status?.text}</p>
       </form>
       <dialog className="company-confirmation" ref={confirmation} aria-labelledby="company-confirmation-title">
-        <div className="company-confirmation-art" aria-hidden="true">
-          {confetti.map(([x, y, tilt], index) => (
-            <i key={index} style={{ "--x": `${x}px`, "--y": `${y}px`, "--tilt": `${tilt}deg` } as CSSProperties} />
-          ))}
-          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="20" cy="20" r="17" />
-            <path d="m13 20 5 5 9-10" />
-          </svg>
-        </div>
+        <CompanyCelebration />
         <h2 id="company-confirmation-title">Project brief received</h2>
         <p>Thanks for telling us what you’re building.</p>
         <button type="button" className="btn-primary" onClick={() => confirmation.current?.close()}>Done</button>

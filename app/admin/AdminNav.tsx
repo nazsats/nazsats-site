@@ -8,6 +8,7 @@ const tabs = [
   { href: "/admin/log", label: "Track Record" },
   { href: "/admin/coding", label: "Coding Time" },
   { href: "/admin/interns", label: "Interns" },
+  { href: "/admin/hiring", label: "Hiring" },
 ];
 
 /**
@@ -19,7 +20,7 @@ export default function AdminNav({ signOut }: { signOut: () => Promise<void> }) 
 
   return (
     <nav className="flex items-center justify-between gap-4 flex-wrap mb-10 pb-4 border-b border-slate-900/[0.07]">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {tabs.map((t) => {
           const active = t.exact ? pathname === t.href : pathname.startsWith(t.href);
           return (

@@ -1,0 +1,153 @@
+.hiring-shell {
+  display: grid;
+  grid-template-columns: minmax(240px, .78fr) minmax(0, 1.48fr);
+  align-items: start;
+  gap: clamp(26px, 5.5vw, 78px);
+  padding-block: clamp(44px, 7vw, 93px);
+}
+
+.hiring-sidebar { position: sticky; top: 106px; }
+.company-site :is(.hiring-sidebar, .hiring-status-shell) h1 {
+  font-size: clamp(47px, 6.8vw, 98px);
+  letter-spacing: -.075em;
+  margin-bottom: 16px;
+}
+
+.hiring-sidebar > p:not(.company-kicker), .hiring-status-shell > p:not(.company-kicker) {
+  color: var(--company-muted);
+  max-width: 36ch;
+  margin-bottom: 15px;
+}
+
+.hiring-circuit {
+  display: grid;
+  place-items: center;
+  margin-block: 25px;
+  border: 1px solid var(--company-edge);
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, #f2a18f0d 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(#f2a18f0d 1px, transparent 1px) center / 24px 24px,
+    radial-gradient(ellipse at center, #48272c, var(--company-card));
+  color: var(--company-accent);
+}
+.hiring-circuit svg { width: min(100%, 280px); }
+.hiring-circuit rect { filter: drop-shadow(0 0 13px #ff715940); }
+
+.hiring-form, .hiring-receipt {
+  min-width: 0;
+  padding: clamp(18px, 3.5vw, 39px);
+  border: 1px solid var(--company-line);
+  border-radius: 14px;
+  background: var(--company-card);
+  box-shadow: 0 11px 40px #0a070a4d;
+}
+
+.hiring-form fieldset { min-width: 0; margin: 0; padding: 0 0 24px; border: 0; }
+.hiring-form fieldset + fieldset { border-top: 1px solid var(--company-line); }
+.hiring-form legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 13px;
+  font: 700 24px/1.15 var(--company-display);
+  letter-spacing: -.046em;
+}
+.hiring-form fieldset + fieldset legend { padding-top: 23px; }
+.hiring-form legend + * { clear: both; }
+
+.hiring-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.hiring-fields[hidden] { display: none; }
+.hiring-pay { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 8px; }
+
+.hiring-form label {
+  display: block;
+  color: var(--company-ink);
+  font-size: 13px;
+  font-weight: 750;
+  min-width: 0;
+}
+.hiring-form label > span { color: var(--company-muted); font-size: 12px; font-weight: 500; }
+.hiring-form :is(input:not([type=checkbox]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 8px 10px;
+  min-height: 42px;
+  border: 1px solid #695357;
+  border-radius: 7px;
+  color: var(--company-ink);
+  background: var(--company-paper);
+  font: 500 16px/1.35 Manrope, system-ui, sans-serif;
+}
+.hiring-form :is(input, textarea)::placeholder { color: #ad9a9d; }
+.hiring-form textarea { resize: vertical; }
+.hiring-form > fieldset > p, .hiring-question-tools p, .hiring-feedback { color: var(--company-muted); font-size: 13px; }
+.hiring-disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px;
+  padding: 4px 0;
+  color: var(--company-accent);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.hiring-disclosure:hover { text-decoration: underline; }
+.hiring-question-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.hiring-question-tools .btn-secondary { font-size: 13px; min-height: 38px; padding: 7px 11px; }
+.hiring-question-tools .btn-secondary:disabled { opacity: .55; cursor: default; transform: none; }
+.hiring-questions { display: grid; gap: 13px; }
+.hiring-questions label { font-size: 14px; }
+.hiring-feedback { margin-block: 9px; }
+.hiring-form .hiring-notes { margin-top: 12px; }
+
+.hiring-trap { position: absolute; inset-inline-start: -9000px; width: 1px; height: 1px; overflow: hidden; }
+.hiring-submit { padding-top: 17px; border-top: 1px solid var(--company-line); }
+.hiring-form .hiring-consent { display: flex; align-items: start; gap: 8px; margin-bottom: 13px; }
+.hiring-consent input { flex: none; margin-top: 3px; width: 16px; height: 16px; accent-color: var(--company-signal); }
+.hiring-submit-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hiring-error { color: var(--company-accent); margin-block: 8px 13px; font-size: 14px; }
+
+.hiring-receipt > h2 { font-size: clamp(32px, 5vw, 52px); margin-bottom: 14px; }
+.hiring-receipt > p:not(.company-kicker, .hiring-status) { color: var(--company-muted); margin-block: 11px; }
+.hiring-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--company-edge);
+  border-radius: 999px;
+  color: var(--company-accent);
+  background: #382226;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.hiring-receipt-code {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 17px;
+}
+.hiring-receipt-code code { min-width: 0; overflow-wrap: anywhere; color: var(--company-ink); font-size: 13px; user-select: all; }
+.hiring-receipt-code button { color: var(--company-accent); font-weight: 750; font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+.hiring-status-shell { width: min(612px, calc(100% - 32px)); padding-block: clamp(52px, 8vw, 103px); }
+.company-site .hiring-status-shell h1 { font-size: clamp(44px, 7vw, 74px); }
+.hiring-status-form { margin-block: 18px; }
+.hiring-status-form .btn-primary { margin-top: 13px; }
+.hiring-status-result { margin-top: 17px; border-top: 1px solid var(--company-line); padding-top: 12px; }
+.hiring-status-result p { color: var(--company-muted); margin-top: 6px; font-size: 13px; }
+
+@media (max-width: 820px) {
+  .hiring-shell { grid-template-columns: minmax(0, 1fr); }
+  .hiring-sidebar { position: static; }
+  .hiring-circuit { display: none; }
+  .hiring-sidebar > p { margin-bottom: 10px; }
+}
+
+@media (max-width: 560px) {
+  .hiring-fields { grid-template-columns: minmax(0, 1fr); }
+  .hiring-pay { grid-template-columns: minmax(0, 1fr) 75px; }
+}
