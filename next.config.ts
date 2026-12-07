@@ -42,13 +42,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      {
-        source: "/admin/hiring/:path*",
+      ...["/review", "/admin/hiring/:path*", "/admin/compliance/:path*"].map((source) => ({
+        source,
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
-      },
+      })),
     ];
   },
 };

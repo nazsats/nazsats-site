@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { company, services, work } from "../lib/company";
 import CompanyChat from "./CompanyChat";
 import CompanyContactForm from "./CompanyContactForm";
@@ -54,6 +55,7 @@ export function CompanyFrame({ children, active, showChat = true }: { children: 
         </div>
       </footer>
       {showChat && <CompanyChat />}
+      <Analytics />
     </div>
   );
 }
