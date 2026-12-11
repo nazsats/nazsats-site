@@ -29,6 +29,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
     {access.state === "pending" && <section className={styles.card}><h2>Waiting for owner approval</h2><p>This browser and IP address must be approved together. After approval, reopen this page from the same browser and network.</p></section>}
     {access.state === "network" && <section className={styles.card}><h2>IP address unavailable</h2><p>Open the company site directly from your regular work network.</p></section>}
     {access.state === "denied" && <section className={styles.card}><h2>Access unavailable for this account</h2><p>Ask the company owner for the one-time reviewer sign-in link.</p></section>}
+    {access.state === "expired" && <section className={styles.card}><h2>Reviewer access expired</h2><p>Contact the company owner if you need renewed access.</p></section>}
     {access.state === "unavailable" && <section className={styles.card}><h2>Vault temporarily unavailable</h2><p>Try again later.</p></section>}
     {allowed && <>
       <section className={styles.card}><h2>Files and reports</h2>

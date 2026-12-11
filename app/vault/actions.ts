@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isUuid, readField } from "../../lib/interns";
-import { VAULT_BUCKET, VAULT_FILE_TYPES, VAULT_MAX_BYTES, VAULT_TEXT_LIMIT, vaultAccess, vaultBrowserHash } from "../../lib/company-vault";
+import { VAULT_BUCKET, VAULT_FILE_TYPES, VAULT_MAX_BYTES, VAULT_TEXT_LIMIT, reviewerExpiry, reviewerWindowActive, vaultAccess, vaultBrowserHash } from "../../lib/company-vault";
 import { getServerSupabase } from "../../lib/supabase/server";
 import { getServiceClient } from "../../lib/supabase/service";
 
@@ -21,7 +21,7 @@ export async function signInToVault(form: FormData) {
   const supabase = await getServerSupabase();
   const { data, error: authError } = await supabase.auth.verifyOtp({ token_hash, type: "email" });
   if (authError || !data.user) finish("invalid_link");
-  if (data.user.id !== settings.reviewer_id || data.user.email?.toLowerCase() !== settings.reviewer_email) {
+  if (data.user.id !== settings.reviewer_id || data.user.email?.toLowerCase() !== settings.reviewer_email || !reviewerWindowActive(reviewerExpiry(data.user))) {
     await supabase.auth.signOut({ scope: "local" });
     finish("invalid_link");
   }
@@ -80,6 +80,11 @@ export async function saveVaultFile(form: FormData) {
   const path = `${documentId}/${versionId}`;
   const { error } = await db.storage.from(VAULT_BUCKET).upload(path, payload, { contentType: "application/octet-stream", upsert: false });
   if (error) finish("file_error", id);
+
+  if (access.state === "reviewer" && !reviewerWindowActive(access.expiry)) {
+    await db.storage.from(VAULT_BUCKET).remove([path]);
+    finish("file_changed", id);
+  }
 
   const committed = await db.rpc("commit_company_vault_version", {
     doc: documentId, version: versionId, previous_version: previous || null, doc_title: title,
