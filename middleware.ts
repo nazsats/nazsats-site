@@ -29,7 +29,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  if (pathname === "/interns" || pathname.startsWith("/interns/")) {
+  if (pathname === "/interns" || pathname.startsWith("/interns/") || pathname === "/vault" || pathname.startsWith("/vault/")) {
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
@@ -58,5 +58,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/interns/:path*"],
+  matcher: ["/admin/:path*", "/interns/:path*", "/vault/:path*"],
 };

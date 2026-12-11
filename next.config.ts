@@ -33,6 +33,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async redirects() {
     return [
       { source: "/resume", destination: "/about", permanent: true },
@@ -42,7 +43,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      ...["/review", "/admin/hiring/:path*", "/admin/compliance/:path*"].map((source) => ({
+      ...["/review", "/admin/hiring/:path*", "/admin/compliance/:path*", "/admin/vault/:path*", "/vault/:path*"].map((source) => ({
         source,
         headers: [
           { key: "Cache-Control", value: "private, no-store" },
